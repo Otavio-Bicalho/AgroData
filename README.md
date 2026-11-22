@@ -33,7 +33,6 @@ CREATE TABLE produtor (
     cpf_cnpj VARCHAR(18) NOT NULL,
     tipo_pessoa VARCHAR(255) NOT NULL,
     classificacao VARCHAR(18),
-
     CONSTRAINT uq_produtor_cpf_cnpj
         UNIQUE (cpf_cnpj)
 ) ENGINE=InnoDB;
@@ -44,24 +43,20 @@ CREATE TABLE exploracao_rural (
     fk_produtor_id_produtor BIGINT NOT NULL,
     fk_propriedade_id_propriedade BIGINT NOT NULL,
     fk_atividade_rural_id_atividade BIGINT NOT NULL,
-
     CONSTRAINT uq_exploracao_rural
         UNIQUE (
             fk_produtor_id_produtor,
             fk_propriedade_id_propriedade,
             fk_atividade_rural_id_atividade
         ),
-
     CONSTRAINT fk_exploracao_produtor
         FOREIGN KEY (fk_produtor_id_produtor)
         REFERENCES produtor (id_produtor)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_exploracao_propriedade
         FOREIGN KEY (fk_propriedade_id_propriedade)
         REFERENCES propriedade (id_propriedade)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_exploracao_atividade
         FOREIGN KEY (fk_atividade_rural_id_atividade)
         REFERENCES atividade_rural (id_atividade)
@@ -77,7 +72,6 @@ CREATE TABLE documento (
     situacao VARCHAR(255),
     arquivo_referencia TEXT,
     fk_produtor_id_produtor BIGINT NOT NULL,
-
     CONSTRAINT fk_documento_produtor
         FOREIGN KEY (fk_produtor_id_produtor)
         REFERENCES produtor (id_produtor)
@@ -100,12 +94,10 @@ CREATE TABLE solicitacao (
     status_solicitacao VARCHAR(255) NOT NULL,
     fk_produtor_id_produtor BIGINT NOT NULL,
     fk_finalidade_credito_id_finalidade BIGINT NOT NULL,
-
     CONSTRAINT fk_solicitacao_produtor
         FOREIGN KEY (fk_produtor_id_produtor)
         REFERENCES produtor (id_produtor)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_solicitacao_finalidade
         FOREIGN KEY (fk_finalidade_credito_id_finalidade)
         REFERENCES finalidade_credito (id_finalidade)
@@ -119,7 +111,6 @@ CREATE TABLE instituicao (
     tipo_instituicao VARCHAR(255),
     cnpj VARCHAR(18),
     site_oficial VARCHAR(255),
-
     CONSTRAINT uq_instituicao_cnpj
         UNIQUE (cnpj)
 ) ENGINE=InnoDB;
@@ -143,12 +134,10 @@ CREATE TABLE linha_credito (
     vigencia_fim DATE,
     fk_finalidade_credito_id_finalidade BIGINT NOT NULL,
     fk_programa_id_programa BIGINT,
-
     CONSTRAINT fk_linha_finalidade
         FOREIGN KEY (fk_finalidade_credito_id_finalidade)
         REFERENCES finalidade_credito (id_finalidade)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_linha_programa
         FOREIGN KEY (fk_programa_id_programa)
         REFERENCES programa (id_programa)
@@ -176,17 +165,14 @@ CREATE TABLE oferta_credito (
     fk_linha_credito_id_linha BIGINT NOT NULL,
     fk_instituicao_id_instituicao BIGINT NOT NULL,
     fk_condicao_financeira_id_condicao BIGINT,
-
     CONSTRAINT fk_oferta_linha
         FOREIGN KEY (fk_linha_credito_id_linha)
         REFERENCES linha_credito (id_linha)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_oferta_instituicao
         FOREIGN KEY (fk_instituicao_id_instituicao)
         REFERENCES instituicao (id_instituicao)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_oferta_condicao
         FOREIGN KEY (fk_condicao_financeira_id_condicao)
         REFERENCES condicao_financeira (id_condicao)
@@ -223,17 +209,14 @@ CREATE TABLE requisito_linha (
     fk_linha_credito_id_linha BIGINT NOT NULL,
     fk_criterio_id_criterio BIGINT NOT NULL,
     fk_fonte_referencia_id_fonte BIGINT,
-
     CONSTRAINT fk_requisito_linha
         FOREIGN KEY (fk_linha_credito_id_linha)
         REFERENCES linha_credito (id_linha)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_requisito_criterio
         FOREIGN KEY (fk_criterio_id_criterio)
         REFERENCES criterio (id_criterio)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_requisito_fonte
         FOREIGN KEY (fk_fonte_referencia_id_fonte)
         REFERENCES fonte_referencia (id_fonte)
@@ -248,7 +231,6 @@ CREATE TABLE usuario (
     nome VARCHAR(255) NOT NULL,
     status_conta VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
     email VARCHAR(255) NOT NULL,
-
     CONSTRAINT uq_usuario_email
         UNIQUE (email)
 ) ENGINE=InnoDB;
@@ -266,17 +248,14 @@ CREATE TABLE analise_resultado (
     data_resultado DATE,
     fk_oferta_credito_id_oferta BIGINT NOT NULL,
     fk_usuario_id_usuario BIGINT,
-
     CONSTRAINT fk_analise_solicitacao
         FOREIGN KEY (fk_solicitacao_id_solicitacao)
         REFERENCES solicitacao (id_solicitacao)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_analise_oferta
         FOREIGN KEY (fk_oferta_credito_id_oferta)
         REFERENCES oferta_credito (id_oferta)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_analise_usuario
         FOREIGN KEY (fk_usuario_id_usuario)
         REFERENCES usuario (id_usuario)
@@ -291,18 +270,15 @@ CREATE TABLE verificacao_requisito (
     justificativa VARCHAR(255),
     fk_analise_resultado_id_analise BIGINT NOT NULL,
     fk_requisito_linha_id_requisito BIGINT NOT NULL,
-
     CONSTRAINT uq_verificacao_analise_requisito
         UNIQUE (
             fk_analise_resultado_id_analise,
             fk_requisito_linha_id_requisito
         ),
-
     CONSTRAINT fk_verificacao_analise
         FOREIGN KEY (fk_analise_resultado_id_analise)
         REFERENCES analise_resultado (id_analise)
         ON DELETE RESTRICT,
-
     CONSTRAINT fk_verificacao_requisito
         FOREIGN KEY (fk_requisito_linha_id_requisito)
         REFERENCES requisito_linha (id_requisito)
@@ -318,7 +294,6 @@ CREATE TABLE simulacao (
     carencia_meses INT NOT NULL DEFAULT 0,
     valor_estimado DECIMAL(18,2),
     fk_analise_resultado_id_analise BIGINT NOT NULL,
-
     CONSTRAINT fk_simulacao_analise
         FOREIGN KEY (fk_analise_resultado_id_analise)
         REFERENCES analise_resultado (id_analise)
