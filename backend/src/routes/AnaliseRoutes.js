@@ -4,7 +4,7 @@ const router = express.Router();
 
 
 router.post('/', controllerAnalise.getAnalises);
-router.post('/nova', controllerAnalise.novaAnalise);
+router.post("/executar", controllerAnalise.executarAnalise);
 
 
 

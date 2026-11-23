@@ -87,11 +87,11 @@ function Sidebar() {
               Indicadores Econômicos
             </NavLink>
 
-            <NavLink to="/dashboards/commodities">
+            <NavLink to={`/PrecoCommodities?id=${usuario?.id_usuario}`}>
               Preço e Commodities
             </NavLink>
 
-            <NavLink to={`/dashboards/exportacao?id=${usuario?.id_usuario}`}>
+            <NavLink to={`/ExportacaoImportaco?id=${usuario?.id_usuario}`}>
               Exportação e Importação
             </NavLink>
           </div>

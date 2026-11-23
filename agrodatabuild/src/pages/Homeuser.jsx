@@ -1,9 +1,95 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
+import { getAnalises } from "../services/Api.js";
 import "../assets/css/Index.css";
-import "../assets/css/Analiseinicial.css";
+import "../assets/css/Homeruser.css";
+
+const moeda = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
+
+function formatarData(valor) {
+    if (!valor) return "—";
+
+    const data = new Date(valor);
+
+    if (Number.isNaN(data.getTime())) return "—";
+
+    return new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "UTC"
+    }).format(data);
+}
+
+
+function normalizar(valor) {
+    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+}
+
+
 
 function Homeuser() {
+    const navigate = useNavigate();
+    const usuario = JSON.parse(sessionStorage.getItem("usuario") || "null");
+
+    const [analises, setAnalises] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+    const [analiseSelecionada, setAnaliseSelecionada] = useState(null);
+
+    useEffect(() => {
+        let ativo = true;
+        let usuario = null;
+
+        try {
+            usuario = JSON.parse(sessionStorage.getItem("usuario") || "null");
+        } catch {
+            usuario = null;
+        }
+
+        if (!usuario?.id_usuario) {
+            setErro("Sessão não encontrada. Faça login para continuar.");
+            setCarregando(false);
+            return;
+        }
+
+        async function carregarAnalises() {
+            try {
+                const resposta = await getAnalises(usuario.id_usuario);
+
+                if (ativo) {
+                    setAnalises(resposta);
+                }
+            } catch (error) {
+                if (ativo) {
+                    setErro(
+                        error.response?.data?.mensagem ||
+                        "Não foi possível carregar as análises."
+                    );
+                }
+            } finally {
+                if (ativo) {
+                    setCarregando(false);
+                }
+            }
+        }
+
+        carregarAnalises();
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
+    const compativeis = analises.filter(
+        analise => normalizar(analise.classificacao) === "COMPATIVEL"
+    ).length;
+
+    const incompativeis = analises.filter(
+        analise => normalizar(analise.classificacao) === "INCOMPATIVEL"
+    ).length;
+
     return (
         <div className="agro-layout">
             <Sidebar />
@@ -18,7 +104,10 @@ function Homeuser() {
                     <button
                         type="button"
                         className="ag-btn ag-btn--primary analises-new-button"
-                        onClick={() => navigate("/analises/nova")}
+                        onClick={() => {
+                            sessionStorage.removeItem("agrodata_analise");
+                            navigate("/homeuser/etapa1");
+                        }}
                     >
                         <span className="analises-plus">+</span>
                         Nova Análise

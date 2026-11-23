@@ -1,0 +1,204 @@
+.nova-analise-page {
+    width: 100%;
+    padding: 26px 32px 24px;
+    background: white;
+}
+
+.nova-analise-title {
+    margin-bottom: 24px;
+    font-size: 22px;
+}
+
+.nova-analise-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.nova-analise-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 9px;
+    min-width: 150px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: #91A098;
+}
+
+.nova-analise-step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 1px solid #DFE7E1;
+    border-radius: 50%;
+    background: white;
+    font-size: 11px;
+}
+
+.nova-analise-step strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nova-analise-step small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.nova-analise-step-active {
+    background: #FFF1E7;
+    color: var(--ag-slate);
+}
+
+.nova-analise-step-active .nova-analise-step-number {
+    border-color: var(--ag-orange);
+    background: var(--ag-orange);
+    color: white;
+}
+
+.nova-analise-intro {
+    margin: 32px 0 24px;
+}
+
+.nova-analise-intro h2 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.nova-analise-intro p {
+    margin: 0;
+    color: #89968F;
+    font-size: 12px;
+}
+
+.nova-analise-section h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nova-analise-section + .nova-analise-section {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #E8EDE9;
+}
+
+.nova-analise-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 58px;
+    row-gap: 14px;
+}
+
+.nova-analise-full {
+    grid-column: 1 / -1;
+}
+
+.nova-analise-form .ag-label {
+    color: #667970;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.nova-analise-form .ag-input,
+.nova-analise-form .ag-select {
+    width: 100%;
+    height: 34px;
+    padding: 8px 10px;
+    border: 1px solid #DFE7E1;
+    border-radius: 9px;
+    background: white;
+    color: var(--ag-slate);
+    font-size: 12px;
+}
+
+.nova-analise-form .ag-input::placeholder {
+    color: #95A39B;
+}
+
+.nova-analise-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.nova-analise-back,
+.nova-analise-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-width: 104px;
+    height: 36px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nova-analise-back {
+    border-color: #DFE7E1;
+}
+
+.nova-analise-next {
+    min-width: 116px;
+}
+
+.nova-analise-actions button span {
+    font-size: 19px;
+    line-height: 1;
+    font-weight: 400;
+}
+
+.nova-analise-message {
+    margin: 12px 0 0;
+    color: var(--ag-green-dark);
+    font-size: 12px;
+    text-align: right;
+}
+
+@media (max-width: 900px) {
+    .nova-analise-page {
+        padding: 24px 20px;
+    }
+
+    .nova-analise-grid {
+        column-gap: 24px;
+    }
+}
+
+@media (max-width: 700px) {
+    .nova-analise-page {
+        padding: 24px 16px;
+    }
+
+    .nova-analise-title {
+        font-size: 20px;
+    }
+
+    .nova-analise-steps {
+        padding-bottom: 8px;
+    }
+
+    .nova-analise-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .nova-analise-full {
+        grid-column: auto;
+    }
+
+    .nova-analise-intro {
+        margin-top: 26px;
+    }
+}

@@ -8,8 +8,8 @@
     flex-direction: column;
     background: white;
     box-shadow: 9px 2px 25px 5px rgba(0, 0, 0, 0.29);
-    -webkit-box-shadow: 9px 2px 25px 5px rgba(0, 0, 0, 0.03);
-    /*border-right: 1px solid var(--ag-gray);*/
+    -webkit-box-shadow: 9px 25px 25px 5px rgba(0, 0, 0, 0.03);
+   
 }
 
 .sidebar-header {

@@ -1,253 +1,329 @@
-import React, { useEffect, useState } from "react";
-import "../assets/css/IndicadoresEconomicos.css";
+import { useEffect, useState } from "react";
+import {
+    CartesianGrid,
+    Line,
+    LineChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
 import Sidebar from "../components/Sidebar";
-import "../assets/css/Index.css";
+import { getIndicadoresEconomicos } from "../services/Api";
+import "../assets/css/IndicadoresEconomicos.css";
 
+const metricas = {
+    selic: {
+        titulo: "Evolução da Taxa Selic",
+        nome: "Taxa Selic",
+        unidade: "% a.a.",
+        casas: 2,
+    },
+    cambio: {
+        titulo: "Evolução da Taxa de Câmbio",
+        nome: "Taxa de Câmbio",
+        unidade: "R$/US$",
+        prefixo: "R$",
+        casas: 2,
+    },
+    alimentos: {
+        titulo: "Inflação dos Alimentos",
+        nome: "Inflação dos Alimentos",
+        unidade: "% no mês",
+        casas: 2,
+    },
+    pibAgro: {
+        titulo: "Evolução do PIB Agropecuário",
+        nome: "PIB do Agro",
+        unidade: "R$ bilhões",
+        prefixo: "R$",
+        casas: 1,
+    },
+    ipca: {
+        titulo: "Evolução do IPCA",
+        nome: "IPCA",
+        unidade: "% no mês",
+        casas: 2,
+    },
+    igpm: {
+        titulo: "Evolução do IGP-M",
+        nome: "IGP-M",
+        unidade: "% no mês",
+        casas: 2,
+    },
+};
 
+const formatar = (valor, casas = 2) => {
+    if (
+        valor === null ||
+        valor === undefined ||
+        !Number.isFinite(Number(valor))
+    ) {
+        return "—";
+    }
 
-export default function IndicadoresEconomicos() {
-    const [moedas, setMoedas] = useState(null);
-    const [historicoDolar, setHistoricoDolar] = useState([]);
-    const [selic, setSelic] = useState(null);
-    const [ipca, setIpca] = useState([]);
-    const [igpm, setIgpm] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [erro, setErro] = useState(null);
+    return Number(valor).toLocaleString("pt-BR", {
+        minimumFractionDigits: casas,
+        maximumFractionDigits: casas,
+    });
+};
 
-    const carregarIndicadores = async () => {
-        setLoading(true);
-        setErro(null);
-
-        try {
-            const [resMoedas, resHistDolar, resSelic, resIpca, resIgpm] =
-                await Promise.all([
-                    fetch("https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL"),
-                    fetch("https://economia.awesomeapi.com.br/json/daily/USD-BRL/10"),
-                    fetch(
-                        "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"
-                    ),
-                    fetch(
-                        "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/6?formato=json"
-                    ),
-                    fetch(
-                        "https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/1?formato=json"
-                    ),
-                ]);
-
-            if (
-                !resMoedas.ok || !resHistDolar.ok || !resSelic.ok || !resIpca.ok || !resIgpm.ok
-            ) {
-                throw new Error("Falha ao consultar uma ou mais APIs externas.");
-            }
-
-            const dadosMoedas = await resMoedas.json();
-            const dadosHistDolar = await resHistDolar.json();
-            const dadosSelic = await resSelic.json();
-            const dadosIpca = await resIpca.json();
-            const dadosIgpm = await resIgpm.json();
-
-            setMoedas(dadosMoedas);
-            setHistoricoDolar(dadosHistDolar.reverse());
-            setSelic(dadosSelic[0]);
-            setIpca(dadosIpca);
-            setIgpm(dadosIgpm[0]);
-        } catch (err) {
-            console.error("Erro ao buscar indicadores econômicos:", err);
-            setErro(
-                "Não foi possível carregar os indicadores econômicos no momento."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        carregarIndicadores();
-    }, []);
-
-    const formatarDataTimestamp = (timestamp) => {
-        const data = new Date(Number(timestamp) * 1000);
-        return data.toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-        });
-    };
-
-    const valoresDolar = historicoDolar.map((item) => parseFloat(item.bid));
-    const minDolar = valoresDolar.length ? Math.min(...valoresDolar) * 0.995 : 0;
-    const maxDolar = valoresDolar.length ? Math.max(...valoresDolar) * 1.005 : 1;
-
-    const variacaoDolar = parseFloat(moedas?.USDBRL?.pctChange || 0);
-    const variacaoEuro = parseFloat(moedas?.EURBRL?.pctChange || 0);
+function TooltipGrafico({ active, payload, label, metrica }) {
+    if (!active || !payload?.length) {
+        return null;
+    }
 
     return (
+        <div className="indicadores-tooltip">
+            <span>{label}</span>
+            <strong>
+                {metrica.prefixo ? `${metrica.prefixo} ` : ""}
+                {formatar(payload[0].value, metrica.casas)} {metrica.unidade}
+            </strong>
+        </div>
+    );
+}
 
+export default function IndicadoresEconomicos() {
+    const [dados, setDados] = useState(null);
+    const [periodo, setPeriodo] = useState(12);
+    const [indicador, setIndicador] = useState("selic");
+    const [loading, setLoading] = useState(true);
+    const [erro, setErro] = useState("");
+    const [recarregar, setRecarregar] = useState(0);
+
+    useEffect(() => {
+        setLoading(true);
+        setErro("");
+
+        getIndicadoresEconomicos(periodo).then((resposta) => setDados(resposta))
+            .catch((error) => {
+                console.error("Erro ao carregar indicadores econômicos:", error);
+                setErro(
+                    "Não foi possível carregar os indicadores. Verifique sua conexão e tente novamente."
+                );
+            })
+            .finally(() => setLoading(false));
+    }, [periodo, recarregar]);
+
+    const metricaAtual = metricas[indicador];
+    const pontos = dados?.series?.[indicador] || [];
+
+    const cards = [
+        {
+            key: "cambio",
+            titulo: "Taxa de Câmbio",
+            dado: dados?.indicadores?.cambio,
+            unidade: "USD/BRL",
+            prefixo: "R$",
+            casas: 2,
+        },
+        {
+            key: "alimentos",
+            titulo: "Inflação dos Alimentos",
+            dado: dados?.indicadores?.alimentos,
+            unidade: "IPCA · mensal",
+            casas: 2,
+            sufixo: "%",
+        },
+        {
+            key: "selic",
+            titulo: "Taxa Selic",
+            dado: dados?.indicadores?.selic,
+            unidade: "",
+            casas: 2,
+            sufixo: "%",
+        },
+        {
+            key: "pibAgro",
+            titulo: "PIB do Agro",
+            dado: dados?.indicadores?.pibAgro,
+            unidade: "Último trimestre - R$ bi",
+            prefixo: "R$",
+            casas: 1,
+        },
+        {
+            key: "ipca",
+            titulo: "IPCA",
+            dado: dados?.indicadores?.ipca,
+            unidade: "Variação mensal",
+            casas: 2,
+            sufixo: "%",
+        },
+        {
+            key: "igpm",
+            titulo: "IGP-M",
+            dado: dados?.indicadores?.igpm,
+            unidade: "Variação mensal",
+            casas: 2,
+            sufixo: "%",
+        },
+    ];
+
+    return (
         <div className="agro-layout">
             <Sidebar />
 
-            <main className="agro-content">
-                <h1 className="ag-page-title">
-                    Indicadores econômicos
-                </h1>
-      
+            <main className="agro-content indicadores-content">
 
-         
-                
-                    <header className="indicadores-header">
-                        <div>
-                            <p className="indicadores-subtitle">
-                                Monitoramento macroeconômico em tempo real para o agronegócio
-                                (BCB & AwesomeAPI)
-                            </p>
-                        </div>
-                        <button
-                            onClick={carregarIndicadores}
-                            disabled={loading}
-                            className="indicadores-button"
-                        >
-                            {loading ? "Atualizando..." : "Atualizar Dados"}
+                <div className="indicadores-heading">
+                    <h1 className="ag-page-title">
+
+
+                        Indicadores Econômicos</h1>
+
+                </div>
+                <div>
+                    <div className="indicadores-filtros">
+                        <label>
+                            <span>Período:</span>
+                            <select
+                                value={periodo}
+                                onChange={(event) =>
+                                    setPeriodo(Number(event.target.value))
+                                }
+                                aria-label="Período do gráfico"
+                            >
+                                <option value={6}>Últimos 6 meses</option>
+                                <option value={12}>Últimos 12 meses</option>
+                                <option value={24}>Últimos 24 meses</option>
+                            </select>
+                        </label>
+
+
+                    </div>
+                </div>
+
+                {erro && (
+                    <div className="indicadores-error" role="alert">
+                        {erro}
+                        <button onClick={() => setRecarregar(recarregar + 1)}>
+                            Tentar novamente
                         </button>
-                    </header>
+                    </div>
+                )}
 
-                    {erro && <div className="indicadores-error">{erro}</div>}
+                <section
+                    className="indicadores-cards-grid"
+                    aria-label="Resumo dos indicadores"
+                >
+                    {cards.map((card) => (
+                        <article className="indicadores-card" key={card.key}>
+                            <h2>{card.titulo}</h2>
 
-                    {loading ? (
-                        <div className="indicadores-loading">
-                            Carregando indicadores do Banco Central e câmbio...
+                            <div className="indicadores-card-reading">
+                                <strong>
+                                    {card.prefixo && <span>{card.prefixo}</span>}
+                                    {loading && !dados
+                                        ? "—"
+                                        : formatar(card.dado?.valor, card.casas)}
+                                    {card.sufixo && <span>{card.sufixo}</span>}
+                                </strong>
+                            </div>
+
+                            <div className="indicadores-card-footer">
+                                <span>{card.unidade}</span>
+                                {card.dado?.referencia && (
+                                    <small>Ref. {card.dado.referencia}</small>
+                                )}
+                            </div>
+                        </article>
+                    ))}
+                </section>
+
+                <section className="indicadores-chart-panel">
+                    <div className="indicadores-chart-heading">
+                        <div>
+                            <h2>{metricaAtual.titulo}</h2>
+                            {loading && (
+                                <span className="indicadores-updating">
+                                    Atualizando dados…
+                                </span>
+                            )}
                         </div>
-                    ) : (
-                        <>
-                            <section className="indicadores-cards-grid">
-                                <div className="indicadores-card">
-                                    <span className="indicadores-card-label">
-                                        Dólar Comercial (USD/BRL)
-                                    </span>
-                                    <strong className="indicadores-card-value">
-                                        R$ {parseFloat(moedas?.USDBRL?.bid || 0).toFixed(2)}
-                                    </strong>
-                                    <span
-                                        className={`indicadores-badge ${variacaoDolar >= 0
-                                            ? "indicadores-badge-positivo"
-                                            : "indicadores-badge-negativo"
-                                            }`}
-                                    >
-                                        {variacaoDolar >= 0 ? "+" : ""}
-                                        {moedas?.USDBRL?.pctChange}% hoje
-                                    </span>
-                                </div>
 
-                                <div className="indicadores-card">
-                                    <span className="indicadores-card-label">Euro (EUR/BRL)</span>
-                                    <strong className="indicadores-card-value">
-                                        R$ {parseFloat(moedas?.EURBRL?.bid || 0).toFixed(2)}
-                                    </strong>
-                                    <span
-                                        className={`indicadores-badge ${variacaoEuro >= 0
-                                            ? "indicadores-badge-positivo"
-                                            : "indicadores-badge-negativo"
-                                            }`}
-                                    >
-                                        {variacaoEuro >= 0 ? "+" : ""}
-                                        {moedas?.EURBRL?.pctChange}% hoje
-                                    </span>
-                                </div>
+                        <label className="indicadores-chart-select-wrap">
+                            <span className="sr-only">Indicador exibido no gráfico</span>
+                            <select
+                                value={indicador}
+                                onChange={(event) => setIndicador(event.target.value)}
+                            >
+                                {Object.entries(metricas).map(([key, metrica]) => (
+                                    <option key={key} value={key}>
+                                        {metrica.nome}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
 
-                                <div className="indicadores-card">
-                                    <span className="indicadores-card-label">
-                                        Taxa Selic (Meta)
-                                    </span>
-                                    <strong className="indicadores-card-value">
-                                        {selic?.valor}% a.a.
-                                    </strong>
-                                    <span className="indicadores-card-meta">
-                                        Ref.: {selic?.data}
-                                    </span>
-                                </div>
+                    <div className="indicadores-chart">
+                        {pontos.length > 0 ? (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart
+                                    data={pontos}
+                                    margin={{ top: 18, right: 8, bottom: 0, left: 8 }}
+                                >
+                                    <CartesianGrid
+                                        vertical={true}
+                                        horizontal={false}
+                                        stroke="#f0eef0"
+                                    />
 
-                                <div className="indicadores-card">
-                                    <span className="indicadores-card-label">
-                                        IPCA (Inflação Mensal)
-                                    </span>
-                                    <strong className="indicadores-card-value">
-                                        {ipca[ipca.length - 1]?.valor}%
-                                    </strong>
-                                    <span className="indicadores-card-meta">
-                                        Ref.: {ipca[ipca.length - 1]?.data}
-                                    </span>
-                                </div>
+                                    <XAxis
+                                        dataKey="label"
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{ fill: "#9b9b9b", fontSize: 11 }}
+                                        dy={10}
+                                        minTickGap={20}
+                                    />
 
-                                <div className="indicadores-card">
-                                    <span className="indicadores-card-label">IGP-M (FGV)</span>
-                                    <strong className="indicadores-card-value">
-                                        {igpm?.valor}%
-                                    </strong>
-                                    <span className="indicadores-card-meta">
-                                        Ref.: {igpm?.data}
-                                    </span>
-                                </div>
-                            </section>
+                                    <YAxis
+                                        hide
+                                        domain={["dataMin - 0.5", "dataMax + 0.5"]}
+                                    />
 
-                            <section className="indicadores-charts-grid">
-                                <div className="indicadores-panel">
-                                    <h2 className="indicadores-panel-title">
-                                        Variação do Dólar (Últimos 10 dias)
-                                    </h2>
-                                    <div className="indicadores-bar-chart">
-                                        {historicoDolar.map((dia, index) => {
-                                            const valor = parseFloat(dia.bid);
-                                            const alturaPercentual = Math.max(
-                                                15,
-                                                ((valor - minDolar) / (maxDolar - minDolar || 1)) * 100
-                                            );
+                                    <Tooltip
+                                        content={<TooltipGrafico metrica={metricaAtual} />}
+                                    />
 
-                                            return (
-                                                <div key={index} className="indicadores-bar-column">
-                                                    <span className="indicadores-bar-top-label">
-                                                        {valor.toFixed(2)}
-                                                    </span>
-                                                    <div
-                                                        className="indicadores-bar-fill"
-                                                        style={{ height: `${alturaPercentual}%` }}
-                                                        title={`R$ ${valor.toFixed(4)}`}
-                                                    />
-                                                    <span className="indicadores-bar-bottom-label">
-                                                        {formatarDataTimestamp(dia.timestamp)}
-                                                    </span>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
+                                    <Line
+                                        type="monotone"
+                                        dataKey="valor"
+                                        stroke="#ff4b0b"
+                                        strokeWidth={1.7}
+                                        dot={{
+                                            r: 2.5,
+                                            fill: "#fff",
+                                            stroke: "#111",
+                                            strokeWidth: 1.5,
+                                        }}
+                                        activeDot={{
+                                            r: 4,
+                                            fill: "#ff4b0b",
+                                            stroke: "#fff",
+                                            strokeWidth: 2,
+                                        }}
+                                        connectNulls
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="indicadores-chart-empty">
+                                {loading
+                                    ? "Buscando série histórica…"
+                                    : "Não há histórico disponível para este indicador."}
+                            </div>
+                        )}
+                    </div>
 
-                                <div className="indicadores-panel">
-                                    <h2 className="indicadores-panel-title">
-                                        Histórico IPCA (Últimos 6 meses)
-                                    </h2>
-                                    <table className="indicadores-table">
-                                        <thead>
-                                            <tr>
-                                                <th className="indicadores-th">Data de Referência</th>
-                                                <th className="indicadores-th">Variação Mensal (%)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {ipca.map((item, idx) => (
-                                                <tr key={idx} className="indicadores-tr">
-                                                    <td className="indicadores-td">{item.data}</td>
-                                                    <td className="indicadores-td">
-                                                        <strong>{item.valor}%</strong>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </section>
-                        </>
-                    )}
-                </main>
-            </div>
-
-
+                    <div className="indicadores-chart-source">
+                        Fontes: Banco Central do Brasil e IBGE · atualização ao abrir ou
+                        alterar o período
+                    </div>
+                </section>
+            </main>
+        </div >
     );
 }

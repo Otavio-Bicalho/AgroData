@@ -38,7 +38,7 @@ function Login() {
             navigate(`/homeuser?id=${resposta.usuario.id_usuario}`);
 
         } catch (erro) {
-            console.error("Erro completo:", erro);
+            console.log("Erro completo:", erro);
             console.log("Status HTTP:", erro.response?.status);
             console.log("Resposta da API:", erro.response?.data);
             console.log("URL solicitada:", erro.config?.url);
@@ -47,7 +47,7 @@ function Login() {
                 erro.response?.data?.mensagem ||
                 "Erro ao realizar login"
             );
-            /*const mensagemErro = error.response?.data?.mensagem || "Erro ao realizar login";
+            /*const mensagemErro = erro.response?.data?.mensagem || "Erro ao realizar login";
 
             setMensagem(mensagemErro);
             console.log(mensagemErro);*/

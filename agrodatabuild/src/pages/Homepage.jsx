@@ -5,12 +5,6 @@ import { useSearchParams } from "react-router-dom";
 
 function Homeuser() {
 
-  const [searchParams] = useSearchParams();
-
-  const idUsuario = searchParams.get("id");
-
-  console.log(idUsuario);
-
   return (
     <>
       <header>
