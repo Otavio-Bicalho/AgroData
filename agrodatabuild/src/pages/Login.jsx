@@ -35,7 +35,7 @@ function Login() {
             setMensagem(resposta.mensagem);
 
             console.log(mensagem);
-            navigate("/");
+            navigate(`/homeuser?id=${resposta.usuario.id_usuario}`);
 
         } catch (erro) {
             console.error("Erro completo:", erro);

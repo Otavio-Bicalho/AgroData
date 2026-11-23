@@ -25,3 +25,18 @@ export async function createUser(nome, email, senha) {
     throw error;
   }
 }
+
+
+//Get Analises - Analise de compatibilidade - view
+export async function getAnalises(idUsuario) {
+    const response = await axios.get(
+        import.meta.env.VITE_API_URL_ANALISE,
+        {
+            params: {
+                id_usuario: idUsuario
+            }
+        }
+    );
+
+    return response.data;
+}
