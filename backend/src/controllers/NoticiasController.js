@@ -3,6 +3,10 @@ const axios = require("axios");
 const APITUBE_URL = "https://api.apitube.io/v1/news/everything";
 const POR_PAGINA = 10; // máximo permitido no plano gratuito
 
+// Chave padrão da APITube, para funcionar sem configurar o .env.
+// Se APITUBE_KEY estiver definida no .env, ela tem prioridade.
+const APITUBE_KEY_PADRAO = "api_live_cT0vHWNk9Bdxwm2hcHjAtdnmnzuZKTRgcVIT1oRBrwMihSmniRuNiC";
+
 // Termo buscado no título de cada categoria.
 // Na APITube a vírgula no "title" funciona como E (não OU), por isso um termo por categoria.
 const CATEGORIAS = {
@@ -19,13 +23,7 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const cache = new Map();
 
 async function getNoticias(req, res) {
-    const apiKey = process.env.APITUBE_KEY;
-
-    if (!apiKey) {
-        return res.status(500).json({
-            mensagem: "APITUBE_KEY não configurada no .env do backend."
-        });
-    }
+    const apiKey = process.env.APITUBE_KEY || APITUBE_KEY_PADRAO;
 
     const categoria = CATEGORIAS[req.query.categoria] ? req.query.categoria : "todas";
     const busca = String(req.query.busca || "").replace(/,/g, " ").trim().slice(0, 100);
