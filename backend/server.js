@@ -2,7 +2,10 @@
 require("dotenv").config();
 const express = require("express");
 const pool = require("./src/config/database.js");
+
 const usuariosRoutes = require("./src/routes/usuariosRoutes.js");
+const noticiasRoutes = require("./src/routes/NoticiasRoutes.js");
+
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -10,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.locals.db = pool;
 app.use('/usuarios', usuariosRoutes);
-//app.use('/analises', analisesRoutes);
+app.use('/noticias', noticiasRoutes);
 
 
 
@@ -33,13 +36,20 @@ app.use((err, req, res, next) => {
 });
 
 async function iniciar() {
-    await pool.query("SELECT 1");
+    // Sobe a API mesmo sem banco: rotas que não usam o MySQL (ex.: /noticias) continuam funcionando
+    try {
+        await pool.query("SELECT 1");
+        console.log("Banco de dados conectado.");
+    } catch (erro) {
+        console.warn(
+            "Aviso: não foi possível conectar ao banco de dados (" + (erro.code || erro.message) + ").",
+            "Login, cadastro e análises não vão funcionar até o MySQL estar configurado."
+        );
+    }
+
     app.listen(PORT, () => {
         console.log(`API em http://localhost:${PORT}`);
     });
 }
 
-iniciar().catch((erro) => {
-    console.error("Falha ao iniciar:", erro);
-    process.exit(1);
-});
+iniciar();

@@ -1,8 +1,10 @@
 import logo from '../assets/img/logo_agrodata.png'
 import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 
-function Home() {
+function Homeuser() {
+
   return (
     <>
       <header>
@@ -56,7 +58,7 @@ function Home() {
                 <h4>2</h4>
               </div>
               <div className='text-card'>
-                 <h3>Cruzamento de fontes</h3>
+                <h3>Cruzamento de fontes</h3>
                 <p>A plataforma cruza as necessidades do produtor com linhas de bancos, cooperativas, programas governamentais e BNDES.</p>
               </div>
             </div>
@@ -109,4 +111,4 @@ function Home() {
   )
 }
 
-export default Home;
+export default Homeuser;
