@@ -2,14 +2,29 @@ import { useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import { getNoticias } from "../services/Api";
 import "../assets/css/Noticias.css";
+// Imagens padrão: 9 fotos por categoria, em assets/img/noticias/<arquivo>-<1..9>.jpg
+// (fotos de domínio público; créditos em assets/img/noticias/CREDITOS.md)
+const arquivosImagens = import.meta.glob("../assets/img/noticias/*.jpg", {
+    eager: true,
+    import: "default",
+});
 
+function imagensDaCategoria(arquivo) {
+    return Array.from(
+        { length: 9 },
+        (_, i) => arquivosImagens[`../assets/img/noticias/${arquivo}-${i + 1}.jpg`]
+    );
+}
+
+// "imagens" são as imagens padrão usadas quando a notícia não tem imagem ou ela não carrega.
+// Cada card da página usa uma imagem diferente (card 1 → imagem 1, card 2 → imagem 2...).
 const categorias = [
-    { key: "todas", nome: "Agronegócio" },
-    { key: "soja", nome: "Soja" },
-    { key: "milho", nome: "Milho" },
-    { key: "pecuaria", nome: "Pecuária" },
-    { key: "safra", nome: "Safra" },
-    { key: "credito", nome: "Crédito Rural" },
+    { key: "todas", nome: "Agronegócio", imagens: imagensDaCategoria("agronegocio") },
+    { key: "soja", nome: "Soja", imagens: imagensDaCategoria("soja") },
+    { key: "milho", nome: "Milho", imagens: imagensDaCategoria("milho") },
+    { key: "pecuaria", nome: "Pecuária", imagens: imagensDaCategoria("pecuaria") },
+    { key: "safra", nome: "Safra", imagens: imagensDaCategoria("safra") },
+    { key: "credito", nome: "Crédito Rural", imagens: imagensDaCategoria("credito") },
 ];
 
 function formatarData(valor) {
@@ -28,8 +43,6 @@ function formatarData(valor) {
 
 export default function Noticias() {
     const [categoria, setCategoria] = useState("todas");
-    const [textoBusca, setTextoBusca] = useState("");
-    const [busca, setBusca] = useState("");
     const [pagina, setPagina] = useState(1);
     const [noticias, setNoticias] = useState([]);
     const [temProxima, setTemProxima] = useState(false);
@@ -43,7 +56,7 @@ export default function Noticias() {
         setLoading(true);
         setErro("");
 
-        getNoticias({ categoria, busca, pagina })
+        getNoticias({ categoria, pagina })
             .then((resposta) => {
                 if (!ativo) return;
                 setNoticias(resposta.noticias);
@@ -64,16 +77,14 @@ export default function Noticias() {
         return () => {
             ativo = false;
         };
-    }, [categoria, busca, pagina, recarregar]);
+    }, [categoria, pagina, recarregar]);
+
+    const imagensPadrao = (
+        categorias.find((item) => item.key === categoria) || categorias[0]
+    ).imagens;
 
     function trocarCategoria(key) {
         setCategoria(key);
-        setPagina(1);
-    }
-
-    function pesquisar(event) {
-        event.preventDefault();
-        setBusca(textoBusca.trim());
         setPagina(1);
     }
 
@@ -84,17 +95,6 @@ export default function Noticias() {
             <main className="agro-content noticias-content">
                 <div className="noticias-heading">
                     <h1 className="ag-page-title">Notícias do Agro</h1>
-
-                    <form className="noticias-busca" onSubmit={pesquisar} role="search">
-                        <input
-                            type="search"
-                            value={textoBusca}
-                            onChange={(event) => setTextoBusca(event.target.value)}
-                            placeholder="Buscar notícias..."
-                            aria-label="Buscar notícias"
-                        />
-                        <button type="submit">Buscar</button>
-                    </form>
                 </div>
 
                 <div className="noticias-categorias" role="tablist" aria-label="Categorias">
@@ -127,7 +127,10 @@ export default function Noticias() {
                     <p className="noticias-message">Nenhuma notícia encontrada.</p>
                 ) : (
                     <section className="noticias-grid" aria-label="Lista de notícias">
-                        {noticias.map((noticia) => (
+                        {noticias.map((noticia, indice) => {
+                            const imagemPadrao = imagensPadrao[indice % imagensPadrao.length];
+
+                            return (
                             <a
                                 key={noticia.url}
                                 className="noticias-card"
@@ -136,16 +139,18 @@ export default function Noticias() {
                                 rel="noopener noreferrer"
                             >
                                 <div className="noticias-card-img">
-                                    {noticia.imagem && (
-                                        <img
-                                            src={noticia.imagem}
-                                            alt=""
-                                            loading="lazy"
-                                            onError={(event) => {
-                                                event.currentTarget.style.display = "none";
-                                            }}
-                                        />
-                                    )}
+                                    <img
+                                        src={noticia.imagem || imagemPadrao}
+                                        alt=""
+                                        loading="lazy"
+                                        onError={(event) => {
+                                            // Imagem da notícia falhou: troca pela imagem padrão da categoria
+                                            const img = event.currentTarget;
+                                            if (img.dataset.padrao) return;
+                                            img.dataset.padrao = "true";
+                                            img.src = imagemPadrao;
+                                        }}
+                                    />
                                 </div>
 
                                 <div className="noticias-card-body">
@@ -159,7 +164,8 @@ export default function Noticias() {
                                     {noticia.descricao && <p>{noticia.descricao}</p>}
                                 </div>
                             </a>
-                        ))}
+                            );
+                        })}
                     </section>
                 )}
 
