@@ -1,301 +1,374 @@
 # AgroData
-Trabalho referente ao segundo semestre - Puc Minas
+
+### Análise de compatibilidade de crédito rural
+
+O **AgroData** é uma aplicação web desenvolvida para facilitar o acesso à informação sobre financiamento rural. Nossa proposta é reunir alternativas de crédito em um só ambiente e ajudar o produtor a identificar quais delas podem ser compatíveis com seu perfil, sua atividade e a necessidade de recursos informada.
+
+A plataforma relaciona linhas de crédito, instituições financeiras, condições de financiamento e requisitos de elegibilidade. A partir dos dados declarados pelo usuário, executamos uma **análise preliminar de compatibilidade** e apresentamos as alternativas encontradas, acompanhadas de sua classificação e das informações disponíveis para consulta.
+
+> **Importante:** o AgroData é uma ferramenta de apoio à decisão. Não realiza contratação, não concede financiamento e não substitui a análise de crédito ou a aprovação da instituição financeira.
+
+
+## Conteúdo
+
+- [Por que criamos o AgroData?](#por-que-criamos-o-agrodata)
+- [O que a plataforma oferece](#o-que-a-plataforma-oferece)
+- [Tecnologias e arquitetura](#tecnologias-e-arquitetura)
+- [Como funciona a análise de compatibilidade](#como-funciona-a-análise-de-compatibilidade)
+- [Pseudocódigo do algoritmo](#pseudocódigo-do-algoritmo)
+- [Banco de dados](#banco-de-dados)
+- [Indicadores e fontes externas](#indicadores-e-fontes-externas)
+
+
+## Por que criamos o AgroData?
+
+O crédito rural é um instrumento importante para financiar o custeio da produção, os investimentos na propriedade, a comercialização e a industrialização de produtos agropecuários. Entretanto, encontrar uma alternativa de financiamento pode exigir a consulta a diferentes instituições, programas e regras de enquadramento.
+
+Desenvolvemos o AgroData para **organizar essa busca e tornar a avaliação inicial mais acessível**. Em vez de depender exclusivamente de pesquisas separadas, o produtor pode informar suas características e necessidades e consultar, em um único sistema, as alternativas registradas em nossa base de dados.
+
+O AgroData foi pensado para atender produtores rurais com diferentes perfis, respeitando as particularidades das linhas de crédito oficiais e privadas. Nossa prioridade é apresentar informações rastreáveis e deixar claras as situações em que faltam dados para uma conclusão.
+
+## O que a plataforma oferece
+
+### Análise de compatibilidade de crédito rural
+
+O principal módulo da aplicação é organizado em quatro etapas:
+
+1. **Perfil do produtor:** identificação, enquadramento, propriedade e atividade rural.
+2. **Necessidade de financiamento:** finalidade do crédito, valor pretendido, prazo, carência e demais informações solicitadas.
+3. **Revisão dos dados:** conferência das informações antes do processamento.
+4. **Resultado da análise:** apresentação das ofertas encontradas, classificações, justificativas e condições disponíveis.
+
+As finalidades contempladas no fluxo são **custeio, investimento, comercialização e industrialização**, de acordo com as linhas cadastradas.
+
+### Recursos complementares
+
+| Recurso | Descrição |
+| --- | --- |
+| **Cadastro e acesso de usuários** | Criação de conta e autenticação para utilizar a plataforma. |
+| **Histórico de análises** | Consulta às solicitações anteriores e às alternativas avaliadas em cada uma. |
+| **Indicadores econômicos** | Consulta de câmbio, Selic, IPCA, IPCA de alimentos, IGP-M e PIB agropecuário. |
+| **Preços de commodities** | Visualização de informações de mercado para produtos como soja, milho e café arábica. |
+| **Comércio exterior** | Consulta a indicadores de exportação e importação a partir de dados externos. |
+
+Os painéis econômicos e de mercado são **recursos informativos independentes**. Seus indicadores não são utilizados automaticamente como critérios de aprovação das ofertas no mecanismo de compatibilidade.
+
+## Tecnologias e arquitetura
+
+| Camada | Tecnologias |
+| --- | --- |
+| Interface | React, JavaScript, HTML, CSS, SVG e Vite |
+| Navegação | React Router |
+| Requisições HTTP | Axios |
+| Visualização de dados | Recharts |
+| API | Node.js e Express |
+| Banco de dados | MySQL e `mysql2/promise` |
+| Autenticação | `bcrypt` para hash e verificação de senhas |
+
+Adotamos uma arquitetura dividida em **frontend**, **backend** e **banco de dados**, mantendo a apresentação das informações separada da execução das regras de negócio.
+
+```mermaid
+flowchart TD
+    A[Produtor rural] --> B[Interface React]
+    B --> C[API REST - Express]
+    C --> D[(MySQL)]
+    C --> E[CompatibilidadeService]
+    D --> E
+    E --> C
+    C --> B
+    B --> F[Resultados e histórico]
+    B --> G[APIs externas de mercado e indicadores]
+```
+
+### Organização do repositório
+
+```text
+agrodata/
+├── agrodatabuild/                   # Frontend React + Vite
+│   ├── src/
+│   │   ├── assets/                  # Estilização e imagens
+│   │   ├── components/              # Componentes compartilhados
+│   │   ├── pages/                   # Telas da aplicação
+│   │   ├── routes/                  # Rotas de navegação
+│   │   └── services/Api.js          # Comunicação com APIs
+│   ├── package.json
+│   └── vite.config.js
+├── backend/                         # API Node.js + Express
+│   ├── src/
+│   │   ├── config/database.js       # Conexão com MySQL
+│   │   ├── controllers/             # Requisições e persistência
+│   │   ├── routes/                  # Endpoints da API
+│   │   └── services/
+│   │       └── CompatibilidadeService.js
+│   ├── server.js
+│   └── package.json
+├── database/
+│   └── schema_agrodata.sql          
+└── README.md
+```
+
+
+## Como funciona a análise de compatibilidade
+
+O mecanismo compara a solicitação informada pelo produtor com as ofertas e os requisitos disponíveis no banco. O processamento é executado pelo backend, principalmente em `AnaliseController.js` e `CompatibilidadeService.js`.
+
+```mermaid
+flowchart TD
+    A[Dados do produtor e da solicitação] --> B[Validação das informações]
+    B --> C[Busca de ofertas pela finalidade]
+    C --> D[Consulta dos requisitos vigentes]
+    D --> E[Verificação das condições financeiras]
+    E --> F[Verificação da vigência e disponibilidade]
+    F --> G[Avaliação dos requisitos reconhecidos]
+    G --> H{Há impedimentos?}
+    H -->|Sim| I[Incompatível]
+    H -->|Não| J{Faltam informações obrigatórias?}
+    J -->|Sim| K[Dados insuficientes]
+    J -->|Não| L{Há pendências?}
+    L -->|Sim| M[Potencialmente compatível]
+    L -->|Não| N[Compatível]
+    I --> O[Registro e apresentação do resultado]
+    K --> O
+    M --> O
+    N --> O
+```
+
+### Critérios e requisitos
+
+ **Critério** e **Requisito** não são a mesma coisa:
+
+- **Critério:** representa a informação analisada, como tipo de pessoa, classificação do produtor, atividade rural ou valor pretendido.
+- **Requisito:** define a regra exigida por uma linha de crédito para determinado critério. Pode conter um operador (`=`, `!=`, `IN`, `>`, `>=`, `<`, `<=`), um valor exigido, obrigatoriedade e vigência.
+- **Fonte de referência:** identifica a origem documental da regra cadastrada.
+
+Por exemplo, um requisito pode determinar que o valor solicitado seja menor ou igual a um limite cadastrado. A verificação compara o valor informado com esse limite e registra o resultado quando aplicável.
+
+As exigências dependem da linha e da instituição envolvida. **Não presumimos que uma regra seja universal para todos os bancos ou modalidades.**
+
+### Classificação das alternativas
+
+| Classificação | Significado |
+| --- | --- |
+| **Compatível** | Não foram identificados impedimentos ou pendências entre os elementos considerados pelo algoritmo. |
+| **Potencialmente compatível** | Não foram identificados impedimentos, mas existem pendências a esclarecer. |
+| **Incompatível** | Foi identificada uma condição impeditiva ou um requisito obrigatório não atendido. |
+| **Dados insuficientes** | Faltam informações necessárias para concluir parte da avaliação, conforme as verificações executadas. |
+
+Essas classificações indicam **compatibilidade preliminar com as informações disponíveis**, não aprovação do financiamento. Também é importante observar que a versão atual avalia apenas os critérios reconhecidos pelo serviço; a ausência de uma regra reconhecida não comprova elegibilidade.
+
+## Pseudocódigo do algoritmo
+
+O pseudocódigo representa a lógica implementada na versão atual do projeto, desde o registro da solicitação até a classificação das ofertas.
+
+### 1. Execução da análise
+
+```text
+ALGORITMO EXECUTAR_ANALISE(usuario, dados)
+
+    VALIDAR usuario e dados obrigatorios
+
+    SE os dados forem invalidos ENTAO
+        RETORNAR erro
+    FIM SE
+
+    SE o enquadramento for AGRICULTURA_FAMILIAR ENTAO
+        VALIDAR declaracao de CAF/DAP (SIM ou NAO)
+    FIM SE
+
+    INICIAR transacao no banco de dados
+
+    TENTAR
+        VERIFICAR se o usuario existe
+        IDENTIFICAR ou CADASTRAR o produtor
+        CADASTRAR a propriedade
+        IDENTIFICAR ou CADASTRAR a atividade rural
+        VINCULAR produtor, propriedade e atividade
+        IDENTIFICAR a finalidade do financiamento
+        CADASTRAR a solicitacao
+
+        ofertas <- BUSCAR_OFERTAS_PELA_FINALIDADE(dados.finalidade)
+
+        PARA CADA oferta EM ofertas FACA
+            requisitos <- BUSCAR_REQUISITOS_VIGENTES(oferta.linha)
+            resultado <- ANALISAR_OFERTA(oferta, requisitos, dados)
+            SALVAR resultado da oferta
+            SALVAR verificacoes nao transitorias
+            ADICIONAR resultado a lista de retorno
+        FIM PARA
+
+        ATUALIZAR status da solicitacao
+        CONFIRMAR transacao
+
+        RETORNAR resumo das classificacoes e resultados
+
+    SE OCORRER ERRO ENTAO
+        DESFAZER transacao
+        RETORNAR mensagem de erro
+    FIM TENTATIVA
+
+FIM ALGORITMO
+```
+
+### 2. Compatibilidade de cada oferta
+
+```text
+ALGORITMO ANALISAR_OFERTA(oferta, requisitos, dados)
+
+    impedimentos <- lista vazia
+    pendencias <- lista vazia
+    verificacoes <- lista vazia
+    informacoesInsuficientes <- FALSO
+
+    SE a oferta nao possuir registro de condicao financeira ENTAO
+        informacoesInsuficientes <- VERDADEIRO
+        REGISTRAR pendencia
+    SENAO
+        COMPARAR valor solicitado com limites cadastrados
+        COMPARAR prazo e carencia com maximos cadastrados
+
+        SE alguma condicao conhecida for descumprida ENTAO
+            REGISTRAR impedimento
+        FIM SE
+    FIM SE
+
+    VERIFICAR vigencia da linha e da condicao financeira
+    VERIFICAR situacao da linha e da oferta
+
+    SE houver vigencia invalida ou indisponibilidade ENTAO
+        REGISTRAR impedimento
+    FIM SE
+
+    requisitosConsiderados <- FILTRAR requisitos reconhecidos
+        pelo mapeamento do perfil ou pela regra transitoria CAF/DAP
+
+    SE requisitosConsiderados estiver vazio ENTAO
+        REGISTRAR pendencia sobre ausencia de requisitos avaliaveis
+    FIM SE
+
+    PARA CADA requisito EM requisitosConsiderados FACA
+        verificacao <- AVALIAR_REQUISITO(requisito, dados)
+
+        SE a verificacao nao for transitoria ENTAO
+            ADICIONAR verificacao ao resultado
+        FIM SE
+
+        SE a situacao for NAO_ATENDE ENTAO
+            SE o requisito for obrigatorio ENTAO
+                REGISTRAR impedimento
+            SENAO
+                REGISTRAR pendencia
+            FIM SE
+
+        SENAO SE a situacao for NAO_VERIFICADO ENTAO
+            REGISTRAR pendencia
+            SE o requisito for obrigatorio ENTAO
+                informacoesInsuficientes <- VERDADEIRO
+            FIM SE
+        FIM SE
+    FIM PARA
+
+    SE existirem impedimentos ENTAO
+        classificacao <- INCOMPATIVEL
+    SENAO SE informacoesInsuficientes ENTAO
+        classificacao <- DADOS_INSUFICIENTES
+    SENAO SE existirem pendencias ENTAO
+        classificacao <- POTENCIALMENTE_COMPATIVEL
+    SENAO
+        classificacao <- COMPATIVEL
+    FIM SE
+
+    RETORNAR classificacao, justificativa, pendencias, verificacoes
+
+FIM ALGORITMO
+```
+
+### 3. Avaliação de um requisito
+
+```text
+ALGORITMO AVALIAR_REQUISITO(requisito, dados)
+
+    criterio <- NORMALIZAR(requisito.nome_criterio)
+
+    SE criterio for CAF_DAP_VALIDO ENTAO
+        AVALIAR declaracao temporaria do produtor
+        RETORNAR ATENDE, NAO_ATENDE ou NAO_VERIFICADO
+    FIM SE
+
+    observado <- OBTER_INFORMACAO_DO_PERFIL(criterio, dados)
+    exigido <- requisito.valor_exigido
+    operador <- requisito.operador
+
+    SE observado nao estiver informado ENTAO
+        RETORNAR NAO_VERIFICADO
+    FIM SE
+
+    ESCOLHER operador
+        CASO "=" OU "==":
+            atende <- NORMALIZAR(observado) = NORMALIZAR(exigido)
+        CASO "!=":
+            atende <- NORMALIZAR(observado) != NORMALIZAR(exigido)
+        CASO "IN":
+            atende <- observado pertence aos valores aceitos
+        CASO ">", ">=", "<", "<=":
+            SE observado e exigido forem numeros validos ENTAO
+                atende <- COMPARAR_NUMERICAMENTE(observado, exigido)
+            SENAO
+                RETORNAR NAO_VERIFICADO
+            FIM SE
+        OUTRO CASO:
+            RETORNAR NAO_VERIFICADO
+    FIM ESCOLHER
+
+    SE atende ENTAO
+        RETORNAR ATENDE
+    SENAO
+        RETORNAR NAO_ATENDE
+    FIM SE
+
+FIM ALGORITMO
+```
+
+**Nota de implementação:** o serviço transforma os valores de prazo e carência informados em anos para meses antes de compará-los com os limites cadastrados no MySQL.
+
+## Banco de dados
+
+O AgroData utiliza um banco relacional MySQL com **19 tabelas**, organizadas em conjuntos de informações:
+
+| Área | Tabelas |
+| --- | --- |
+| Produtor e atividade rural | `produtor`, `propriedade`, `exploracao_rural`, `atividade_rural`, `documento` |
+| Usuários e solicitações | `usuario`, `solicitacao`, `finalidade_credito` |
+| Catálogo de financiamento | `instituicao`, `programa`, `linha_credito`, `oferta_credito`, `condicao_financeira` |
+| Regras e fontes | `criterio`, `requisito_linha`, `fonte_referencia` |
+| Resultados | `analise_resultado`, `verificacao_requisito`, `simulacao` |
+
+O catálogo de crédito relaciona uma **linha** a seus requisitos e uma **oferta** à instituição que a disponibiliza. Os resultados de compatibilidade são registrados por oferta e vinculados à solicitação do produtor.
+
+O esquema pode ser importado a partir de `database/schema_agrodata.sql`. **Esse arquivo cria as tabelas, mas não inclui o catálogo de instituições, linhas, ofertas e regras**: esses dados devem ser inseridos separadamente, utilizando fontes confiáveis e informações verificadas.
+
+## Instalação e execução
+
+### Pré-requisitos
+
+- Node.js compatível com a versão do Vite instalada (Node.js **20.19+ ou 22.12+**).
+- npm.
+- MySQL em funcionamento.
+- Git e um editor de código, como o VS Code.
+
+## Indicadores e fontes externas
+
+A interface utiliza integrações externas para disponibilizar informações de apoio ao produtor:
+
+| Informação | Serviço utilizado |
+| --- | --- |
+| Câmbio | AwesomeAPI |
+| Selic, IPCA e IGP-M | Corrigir Valor |
+| IPCA de alimentos e PIB agropecuário | SIDRA/IBGE |
+| Cotações de commodities | Commodity Origins |
+| Exportações e importações | Comex Stat/MDIC |
+
+A disponibilidade e a atualização dessas informações dependem dos respectivos provedores. Os dados externos não substituem as regras de elegibilidade cadastradas no banco do AgroData.
 
 
 
-#Banco de dados
 
-use agrodata;
-
-
-
--- 1. ATIVIDADE RURAL
-CREATE TABLE atividade_rural (
-    id_atividade BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_atividade VARCHAR(255) NOT NULL,
-    segmento VARCHAR(255)
-) ENGINE=InnoDB;
-
--- 2. PROPRIEDADE
-CREATE TABLE propriedade (
-    id_propriedade BIGINT AUTO_INCREMENT PRIMARY KEY,
-    denominacao VARCHAR(255) NOT NULL,
-    municipio VARCHAR(255) NOT NULL,
-    uf CHAR(2) NOT NULL,
-    area_total_ha DECIMAL(14,4),
-    situacao_posse VARCHAR(255)
-) ENGINE=InnoDB;
-
--- 3. PRODUTOR
-CREATE TABLE produtor (
-    id_produtor BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_razao_social VARCHAR(255) NOT NULL,
-    cpf_cnpj VARCHAR(18) NOT NULL,
-    tipo_pessoa VARCHAR(255) NOT NULL,
-    classificacao VARCHAR(18),
-    CONSTRAINT uq_produtor_cpf_cnpj
-        UNIQUE (cpf_cnpj)
-) ENGINE=InnoDB;
-
--- 4. EXPLORACAO RURAL
-CREATE TABLE exploracao_rural (
-    id_exploracao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    fk_produtor_id_produtor BIGINT NOT NULL,
-    fk_propriedade_id_propriedade BIGINT NOT NULL,
-    fk_atividade_rural_id_atividade BIGINT NOT NULL,
-    CONSTRAINT uq_exploracao_rural
-        UNIQUE (
-            fk_produtor_id_produtor,
-            fk_propriedade_id_propriedade,
-            fk_atividade_rural_id_atividade
-        ),
-    CONSTRAINT fk_exploracao_produtor
-        FOREIGN KEY (fk_produtor_id_produtor)
-        REFERENCES produtor (id_produtor)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_exploracao_propriedade
-        FOREIGN KEY (fk_propriedade_id_propriedade)
-        REFERENCES propriedade (id_propriedade)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_exploracao_atividade
-        FOREIGN KEY (fk_atividade_rural_id_atividade)
-        REFERENCES atividade_rural (id_atividade)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 5. DOCUMENTO
-CREATE TABLE documento (
-    id_documento BIGINT AUTO_INCREMENT PRIMARY KEY,
-    tipo_documento VARCHAR(255) NOT NULL,
-    numero_referencia VARCHAR(255),
-    data_validade DATE,
-    situacao VARCHAR(255),
-    arquivo_referencia TEXT,
-    fk_produtor_id_produtor BIGINT NOT NULL,
-    CONSTRAINT fk_documento_produtor
-        FOREIGN KEY (fk_produtor_id_produtor)
-        REFERENCES produtor (id_produtor)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 6. FINALIDADE DE CREDITO
-CREATE TABLE finalidade_credito (
-    id_finalidade BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_finalidade VARCHAR(255) NOT NULL,
-    descricao TEXT
-) ENGINE=InnoDB;
-
--- 7. SOLICITACAO
-CREATE TABLE solicitacao (
-    id_solicitacao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    valor_pretendido DECIMAL(18,2) NOT NULL,
-    objetivo_informado VARCHAR(255),
-    data_solicitacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status_solicitacao VARCHAR(255) NOT NULL,
-    fk_produtor_id_produtor BIGINT NOT NULL,
-    fk_finalidade_credito_id_finalidade BIGINT NOT NULL,
-    CONSTRAINT fk_solicitacao_produtor
-        FOREIGN KEY (fk_produtor_id_produtor)
-        REFERENCES produtor (id_produtor)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_solicitacao_finalidade
-        FOREIGN KEY (fk_finalidade_credito_id_finalidade)
-        REFERENCES finalidade_credito (id_finalidade)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 8. INSTITUICAO
-CREATE TABLE instituicao (
-    id_instituicao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_instituicao VARCHAR(255) NOT NULL,
-    tipo_instituicao VARCHAR(255),
-    cnpj VARCHAR(18),
-    site_oficial VARCHAR(255),
-    CONSTRAINT uq_instituicao_cnpj
-        UNIQUE (cnpj)
-) ENGINE=InnoDB;
-
--- 9. PROGRAMA
-CREATE TABLE programa (
-    id_programa BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_programa VARCHAR(255) NOT NULL,
-    esfera VARCHAR(255),
-    descricao TEXT
-) ENGINE=InnoDB;
-
--- 10. LINHA DE CREDITO
-CREATE TABLE linha_credito (
-    id_linha BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_linha VARCHAR(255) NOT NULL,
-    natureza_credito VARCHAR(255),
-    publico_alvo VARCHAR(255),
-    situacao VARCHAR(255),
-    vigencia_inicio DATE,
-    vigencia_fim DATE,
-    fk_finalidade_credito_id_finalidade BIGINT NOT NULL,
-    fk_programa_id_programa BIGINT,
-    CONSTRAINT fk_linha_finalidade
-        FOREIGN KEY (fk_finalidade_credito_id_finalidade)
-        REFERENCES finalidade_credito (id_finalidade)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_linha_programa
-        FOREIGN KEY (fk_programa_id_programa)
-        REFERENCES programa (id_programa)
-        ON DELETE SET NULL
-) ENGINE=InnoDB;
-
--- 11. CONDICAO FINANCEIRA
-CREATE TABLE condicao_financeira (
-    id_condicao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    taxa_juros_aa DECIMAL(9,4),
-    limite_minimo DECIMAL(18,2),
-    limite_maximo DECIMAL(18,2),
-    prazo_max_meses INT,
-    carencia_max_meses INT,
-    inicio_vigencia DATE,
-    fim_vigencia DATE
-) ENGINE=InnoDB;
-
--- 12. OFERTA DE CREDITO
-CREATE TABLE oferta_credito (
-    id_oferta BIGINT AUTO_INCREMENT PRIMARY KEY,
-    canal_contratacao VARCHAR(255),
-    status_oferta VARCHAR(255),
-    data_atualizacao DATE,
-    fk_linha_credito_id_linha BIGINT NOT NULL,
-    fk_instituicao_id_instituicao BIGINT NOT NULL,
-    fk_condicao_financeira_id_condicao BIGINT,
-    CONSTRAINT fk_oferta_linha
-        FOREIGN KEY (fk_linha_credito_id_linha)
-        REFERENCES linha_credito (id_linha)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_oferta_instituicao
-        FOREIGN KEY (fk_instituicao_id_instituicao)
-        REFERENCES instituicao (id_instituicao)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_oferta_condicao
-        FOREIGN KEY (fk_condicao_financeira_id_condicao)
-        REFERENCES condicao_financeira (id_condicao)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 13. CRITERIO
-CREATE TABLE criterio (
-    id_criterio BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nome_criterio VARCHAR(255) NOT NULL,
-    tipo_dado VARCHAR(255) NOT NULL,
-    unidade_medida VARCHAR(255)
-) ENGINE=InnoDB;
-
--- 14. FONTE DE REFERENCIA
-CREATE TABLE fonte_referencia (
-    id_fonte BIGINT AUTO_INCREMENT PRIMARY KEY,
-    titulo VARCHAR(255) NOT NULL,
-    entidade_emissora VARCHAR(255),
-    tipo_fonte VARCHAR(255),
-    url_referencia TEXT,
-    data_publicacao DATE
-) ENGINE=InnoDB;
-
--- 15. REQUISITO DA LINHA
-CREATE TABLE requisito_linha (
-    id_requisito BIGINT AUTO_INCREMENT PRIMARY KEY,
-    operador VARCHAR(255),
-    valor_exigido VARCHAR(255),
-    obrigatorio BOOLEAN NOT NULL DEFAULT TRUE,
-    orientacao TEXT,
-    inicio_vigencia DATE,
-    fim_vigencia DATE,
-    fk_linha_credito_id_linha BIGINT NOT NULL,
-    fk_criterio_id_criterio BIGINT NOT NULL,
-    fk_fonte_referencia_id_fonte BIGINT,
-    CONSTRAINT fk_requisito_linha
-        FOREIGN KEY (fk_linha_credito_id_linha)
-        REFERENCES linha_credito (id_linha)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_requisito_criterio
-        FOREIGN KEY (fk_criterio_id_criterio)
-        REFERENCES criterio (id_criterio)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_requisito_fonte
-        FOREIGN KEY (fk_fonte_referencia_id_fonte)
-        REFERENCES fonte_referencia (id_fonte)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 16. USUARIO
-CREATE TABLE usuario (
-    id_usuario BIGINT AUTO_INCREMENT PRIMARY KEY,
-    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    senha_hash VARCHAR(255) NOT NULL,
-    nome VARCHAR(255) NOT NULL,
-    status_conta VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
-    email VARCHAR(255) NOT NULL,
-    CONSTRAINT uq_usuario_email
-        UNIQUE (email)
-) ENGINE=InnoDB;
-
--- 17. ANALISE RESULTADO
-CREATE TABLE analise_resultado (
-    id_analise BIGINT AUTO_INCREMENT PRIMARY KEY,
-    data_analise DATE NOT NULL,
-    versao_regras TEXT,
-    status_analise VARCHAR(255),
-    fk_solicitacao_id_solicitacao BIGINT NOT NULL,
-    classificacao VARCHAR(255),
-    justificativa TEXT,
-    pendencias VARCHAR(255),
-    data_resultado DATE,
-    fk_oferta_credito_id_oferta BIGINT NOT NULL,
-    fk_usuario_id_usuario BIGINT,
-    CONSTRAINT fk_analise_solicitacao
-        FOREIGN KEY (fk_solicitacao_id_solicitacao)
-        REFERENCES solicitacao (id_solicitacao)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_analise_oferta
-        FOREIGN KEY (fk_oferta_credito_id_oferta)
-        REFERENCES oferta_credito (id_oferta)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_analise_usuario
-        FOREIGN KEY (fk_usuario_id_usuario)
-        REFERENCES usuario (id_usuario)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 18. VERIFICACAO REQUISITO
-CREATE TABLE verificacao_requisito (
-    id_verificacao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    valor_observado VARCHAR(255),
-    situacao_atendimento VARCHAR(255),
-    justificativa VARCHAR(255),
-    fk_analise_resultado_id_analise BIGINT NOT NULL,
-    fk_requisito_linha_id_requisito BIGINT NOT NULL,
-    CONSTRAINT uq_verificacao_analise_requisito
-        UNIQUE (
-            fk_analise_resultado_id_analise,
-            fk_requisito_linha_id_requisito
-        ),
-    CONSTRAINT fk_verificacao_analise
-        FOREIGN KEY (fk_analise_resultado_id_analise)
-        REFERENCES analise_resultado (id_analise)
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_verificacao_requisito
-        FOREIGN KEY (fk_requisito_linha_id_requisito)
-        REFERENCES requisito_linha (id_requisito)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- 19. SIMULACAO
-CREATE TABLE simulacao (
-    id_simulacao BIGINT AUTO_INCREMENT PRIMARY KEY,
-    valor_financiado DECIMAL(18,2) NOT NULL,
-    taxa_adotada DECIMAL(9,4) NOT NULL,
-    prazo_meses INT NOT NULL,
-    carencia_meses INT NOT NULL DEFAULT 0,
-    valor_estimado DECIMAL(18,2),
-    fk_analise_resultado_id_analise BIGINT NOT NULL,
-    CONSTRAINT fk_simulacao_analise
-        FOREIGN KEY (fk_analise_resultado_id_analise)
-        REFERENCES analise_resultado (id_analise)
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
