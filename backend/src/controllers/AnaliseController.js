@@ -2,7 +2,7 @@
 const db = require("../config/database");
 const { analisarOfertas } = require("../services/CompatibilidadeService");
 
-// Consulta as análises agrupadas por solicitação.
+
 async function getAnalises(req, res) {
     const idUsuario = Number(req.query.id_usuario);
 
@@ -122,7 +122,7 @@ async function getAnalises(req, res) {
     }
 }
 
-// Executa uma análise de compatibilidade.
+
 async function executarAnalise(req, res) {
     const { id_usuario, dados } = req.body || {};
 
@@ -172,7 +172,7 @@ async function executarAnalise(req, res) {
         });
     }
 
-    // CAF/DAP: recebe a declaração apenas para esta execução.
+   
     const enquadramento = String(
         dados.enquadramento || ""
     ).trim().toUpperCase();
@@ -186,8 +186,7 @@ async function executarAnalise(req, res) {
         ? String(dados.cafDapValido ?? "").trim().toUpperCase()
         : "";
 
-    // Não executa como se a declaração estivesse ausente
-    // quando ela é obrigatória no formulário.
+
     if (
         agricultorFamiliar &&
         !["SIM", "NAO"].includes(cafDapValido)
@@ -203,7 +202,7 @@ async function executarAnalise(req, res) {
     try {
         await conexao.beginTransaction();
 
-        // Verificar usuário.
+
         const [usuarios] = await conexao.execute(
             "SELECT id_usuario FROM usuario WHERE id_usuario = ?",
             [id_usuario]
@@ -213,7 +212,6 @@ async function executarAnalise(req, res) {
             throw new Error("Usuário não encontrado.");
         }
 
-        // Classificação do produtor.
         const classificacoes = {
             AGRICULTURA_FAMILIAR: "FAMILIAR",
             MEDIO_PRODUTOR: "MEDIO",
@@ -224,7 +222,7 @@ async function executarAnalise(req, res) {
             classificacoes[enquadramento] ||
             (agricultorFamiliar ? "FAMILIAR" : null);
 
-        // Identificar ou cadastrar produtor.
+       
         let idProdutor;
 
         const [produtores] = await conexao.execute(
@@ -253,7 +251,7 @@ async function executarAnalise(req, res) {
             idProdutor = resultado.insertId;
         }
 
-        // Cadastrar propriedade.
+    
         const [resultadoPropriedade] = await conexao.execute(
             `INSERT INTO propriedade
                 (denominacao, municipio, uf,
@@ -272,7 +270,7 @@ async function executarAnalise(req, res) {
 
         const idPropriedade = resultadoPropriedade.insertId;
 
-        // Identificar ou cadastrar atividade rural.
+   
         const nomeAtividade = dados.atividade || dados.cultura;
 
         let idAtividade;
@@ -298,7 +296,7 @@ async function executarAnalise(req, res) {
             idAtividade = resultado.insertId;
         }
 
-        // Vincular exploração rural.
+  
         const [exploracoes] = await conexao.execute(
             `SELECT id_exploracao
              FROM exploracao_rural
@@ -327,7 +325,7 @@ async function executarAnalise(req, res) {
             );
         }
 
-        // Identificar finalidade do crédito.
+
         let idFinalidade;
 
         const [finalidades] = await conexao.execute(
@@ -351,7 +349,7 @@ async function executarAnalise(req, res) {
             idFinalidade = resultado.insertId;
         }
 
-        // Uma solicitação representa a análise agrupadora.
+ 
         const [resultadoSolicitacao] = await conexao.execute(
             `INSERT INTO solicitacao
                 (valor_pretendido,
@@ -371,7 +369,7 @@ async function executarAnalise(req, res) {
 
         const idSolicitacao = resultadoSolicitacao.insertId;
 
-        // Buscar ofertas da finalidade selecionada.
+      
         const [ofertas] = await conexao.execute(
             `SELECT
                 o.id_oferta,
@@ -409,11 +407,10 @@ async function executarAnalise(req, res) {
             [dados.finalidade]
         );
 
-        // Reunir ofertas e seus requisitos.
+       
         const ofertasComRequisitos = [];
 
-        // Controle dos requisitos transitórios que não
-        // podem ter a resposta individual armazenada.
+      
         const idsRequisitosCafDap = new Set();
 
         for (const oferta of ofertas) {
@@ -461,8 +458,7 @@ async function executarAnalise(req, res) {
             });
         }
 
-        // Executar todas as avaliações, repassando
-        // explicitamente a declaração CAF/DAP.
+
         const { resultados: avaliacoes, resumo } = analisarOfertas(
             ofertasComRequisitos,
             {
@@ -476,11 +472,10 @@ async function executarAnalise(req, res) {
 
         const resultados = [];
 
-        // Gravar uma avaliação por oferta.
+  
         for (const { oferta, avaliacao } of avaliacoes) {
 
-            // Não armazenar justificativas documentais
-            // provenientes da declaração temporária.
+    
             const pendenciasPersistidas = avaliacao.pendencias
                 .filter(mensagem =>
                     !/\bCAF\b|\bDAP\b|CAF_DAP/i.test(
@@ -517,8 +512,7 @@ async function executarAnalise(req, res) {
                 ]
             );
 
-            // Gravar verificações de perfil,
-            // exceto a declaração CAF/DAP.
+ 
             for (const verificacao of avaliacao.verificacoes) {
 
                 if (
@@ -548,9 +542,7 @@ async function executarAnalise(req, res) {
                 );
             }
 
-            // Retorno completo para a Etapa 4.
-            // A declaração CAF/DAP participa da resposta
-            // desta requisição, mas não é salva no banco.
+           
             resultados.push({
                 id_analise: resultadoAnalise.insertId,
                 id_oferta: oferta.id_oferta,
@@ -566,7 +558,7 @@ async function executarAnalise(req, res) {
             });
         }
 
-        // Finalizar solicitação.
+  
         await conexao.execute(
             `UPDATE solicitacao
              SET status_solicitacao = ?

@@ -1,12 +1,13 @@
 import logo from '../assets/img/logo_agrodata.png'
 import { Link } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
+import "../assets/css/Index.css";
+import "../assets/css/Homepage.css";
 
 
-function Homeuser() {
-
+function Homepage() {
   return (
-    <>
+    <div className="agro-home">
       <header>
         <div>
           <nav>
@@ -33,7 +34,7 @@ function Homeuser() {
             <button> <Link to="/login">Fazer Análise</Link></button>
           </div>
           <div className='img-left'>
-            <img src="" alt="" />
+            <img src="https://img.magnific.com/free-vector/tiny-male-character-dollar-coins-arrows-percentage-background-money-value-level-recession-price-increase-process-flat-vector-illustration-economy-general-inflation-market-risk-concept_74855-20999.jpg?semt=ais_hybrid&w=740&q=80" alt="" />
           </div>
         </section>
         <section className=''>
@@ -105,10 +106,10 @@ function Homeuser() {
         </section>
       </main>
       <footer>
-
+       
       </footer>
-    </>
+    </div>
   )
 }
 
-export default Homeuser;
+export default Homepage;

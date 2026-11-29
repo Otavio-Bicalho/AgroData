@@ -3,7 +3,7 @@ const controllerAnalise = require('../controllers/AnaliseController');
 const router = express.Router();
 
 
-router.post('/', controllerAnalise.getAnalises);
+router.get('/', controllerAnalise.getAnalises);
 router.post("/executar", controllerAnalise.executarAnalise);
 
 

@@ -29,41 +29,65 @@ export async function createUser(nome, email, senha) {
   }
 }
 
+//Editar User
+export async function editarUser(email, senha) {
+  try {
+    const response = await axios.put(`${API_URL_USUARIO}/editar`, { email, senha });
+    return response.data;
+
+  } catch (e) {
+    console.error("Retorno Axios - Erro ao deletar Usuário:", error);
+    throw error;
+  }
+}
+
+//Delete User
+export async function deleteUser(email, senha) {
+  try {
+    const response = await axios.delete(`${API_URL_USUARIO}/deletar`, { email, senha });
+    return response.data;
+
+  } catch (e) {
+    console.error("Retorno Axios - Erro ao deletar Usuário:", error);
+    throw error;
+  }
+}
+
 
 //Get Analises - Analise de compatibilidade - view
 export async function getAnalises(idUsuario) {
-    const resposta = await axios.get(API_ANALISE, {
-        params: { id_usuario: idUsuario }
-    });
+  const resposta = await axios.get(API_ANALISE, {
+    params: { id_usuario: idUsuario }
+  });
 
-    return resposta.data;
+  return resposta.data;
 }
 
 // Executar análise de compatibilidade
 export async function executarAnalise(dados, idUsuario) {
-    const { documentos, cafDapValido, ...dadosFormulario } = dados;
+  const { documentos, cafDapValido, ...dadosFormulario } = dados;
 
-    const resposta = await axios.post(`${API_ANALISE}/executar`, {
-        id_usuario: idUsuario,
-        dados: {
-            ...dadosFormulario,
-            cafDapValido: dados.enquadramento === "AGRICULTURA_FAMILIAR"
-                ? cafDap
-                : ""
-        }
-    });
+  const resposta = await axios.post(`${API_ANALISE}/executar`, {
+    id_usuario: idUsuario,
+    dados: {
+      ...dadosFormulario,
+      cafDapValido: dados.enquadramento === "AGRICULTURA_FAMILIAR"
+        ? cafDap
+        : ""
+    }
+  });
 
-    cafDap = "";
+  cafDap = "";
 
-    return resposta.data;
+  return resposta.data;
 }
 
 export function definirCafDapDeclarado(valor) {
-    cafDap = valor;
+  cafDap = valor;
 }
 
 export function consultarCafDapDeclarado() {
-    return cafDap;
+  return cafDap;
 }
 
 // GET indicadores Econômicos
@@ -72,14 +96,14 @@ const API_INDICES = "https://www.corrigirvalor.com.br/api/indice";
 const API_CAMBIO = "https://economia.awesomeapi.com.br";
 const API_IBGE = "https://apisidra.ibge.gov.br/values";
 
-// Converte os valores recebidos para número
+
 function converterNumero(valor) {
   const numero = Number(String(valor).replace(",", "."));
 
   return Number.isFinite(numero) ? numero : null;
 }
 
-// Adiciona o nome do mês aos dados usados pelo gráfico
+
 function adicionarMes(dados, periodo) {
   return dados.slice(-periodo).map((item) => ({
     ...item,
@@ -91,7 +115,7 @@ function adicionarMes(dados, periodo) {
   }));
 }
 
-// Converte índices que chegam como objeto { "2026-01": valor }
+
 function converterIndice(resposta) {
   return Object.entries(resposta.valores || {})
     .sort(([mesA], [mesB]) => mesA.localeCompare(mesB))
@@ -101,7 +125,7 @@ function converterIndice(resposta) {
     }));
 }
 
-// Converte dados mensais do IBGE/SIDRA
+
 function converterSidra(resposta) {
   return resposta
     .slice(1)
@@ -152,9 +176,7 @@ export async function getIndicadoresEconomicos(periodo = 12) {
   // Organiza o dólar do mais antigo para o mais recente
   const cambioDiario = respostaCambio.data
     .map((item) => ({
-      date: new Date(Number(item.timestamp) * 1000)
-        .toISOString()
-        .slice(0, 10),
+      date: new Date(Number(item.timestamp) * 1000).toISOString().slice(0, 10),
       valor: converterNumero(item.bid),
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -338,19 +360,19 @@ export async function getCommodities() {
         const data = Array.isArray(ponto)
           ? ponto[0]
           : ponto.date ||
-            ponto.date_ref ||
-            ponto.data_ref ||
-            ponto.month ||
-            ponto.month_ref ||
-            ponto.period ||
-            ponto.reference ||
-            ponto.timestamp;
+          ponto.date_ref ||
+          ponto.data_ref ||
+          ponto.month ||
+          ponto.month_ref ||
+          ponto.period ||
+          ponto.reference ||
+          ponto.timestamp;
 
         const valor = Array.isArray(ponto)
           ? ponto[1]
           : ponto.value ??
-            ponto.price ??
-            ponto.valor;
+          ponto.price ??
+          ponto.valor;
 
         if (
           !data ||
@@ -545,7 +567,7 @@ export async function getExportacaoImportacao(meses = 12) {
       if (resposta.data?.success === false) {
         throw new Error(
           resposta.data.message ||
-            "A API do Comex Stat retornou um erro."
+          "A API do Comex Stat retornou um erro."
         );
       }
 
@@ -644,34 +666,34 @@ export async function getExportacaoImportacao(meses = 12) {
     }
   );
 
-function classificarCapitulo(item) {
-  const capitulo = String(
-    item.chapterCode ??
+  function classificarCapitulo(item) {
+    const capitulo = String(
+      item.chapterCode ??
       item.chapterNumber ??
       item.chapter ??
       ""
-  );
+    );
 
-  const codigo = capitulo.match(/\d{1,2}/)?.[0]?.padStart(2, "0");
+    const codigo = capitulo.match(/\d{1,2}/)?.[0]?.padStart(2, "0");
 
-  if (codigo === "12") {
-    return "Soja e oleaginosas";
+    if (codigo === "12") {
+      return "Soja e oleaginosas";
+    }
+
+    if (codigo === "02") {
+      return "Carnes";
+    }
+
+    if (codigo === "09") {
+      return "Café";
+    }
+
+    if (codigo === "47") {
+      return "Celulose";
+    }
+
+    return "Outros produtos";
   }
-
-  if (codigo === "02") {
-    return "Carnes";
-  }
-
-  if (codigo === "09") {
-    return "Café";
-  }
-
-  if (codigo === "47") {
-    return "Celulose";
-  }
-
-  return "Outros produtos";
-}
 
   const valoresPorDestino = new Map();
   const valoresPorProduto = new Map();

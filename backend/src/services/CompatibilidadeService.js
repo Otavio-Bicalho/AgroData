@@ -26,7 +26,7 @@ const nomesCriterios = {
     FINALIDADE_CREDITO: "finalidade do financiamento"
 };
 
-// O requisito CAF/DAP usa apenas uma declaração temporária.
+
 const criteriosTransitorios = new Set([
     "CAF_DAP_VALIDO"
 ]);
@@ -78,7 +78,7 @@ function normalizarClassificacao(valor) {
     return texto;
 }
 
-// Avalia a declaração CAF/DAP sem verificar documentos.
+
 function avaliarDeclaracaoCafDap(dados) {
     const resposta =
         dados.enquadramento === "AGRICULTURA_FAMILIAR"
@@ -120,7 +120,7 @@ function avaliarDeclaracaoCafDap(dados) {
 function avaliarRequisito(requisito, dados) {
     const campo = codigoCriterio(requisito.nome_criterio);
 
-    // Tratamento específico do CAF/DAP.
+
     if (criteriosTransitorios.has(campo)) {
         return avaliarDeclaracaoCafDap(dados);
     }
@@ -213,7 +213,7 @@ function analisarOferta(oferta, requisitos, dados) {
     const prazoMeses = Number(dados.prazoDesejado) * 12;
     const carenciaMeses = Number(dados.carencia) * 12;
 
-    // Avaliação das condições financeiras.
+   
     if (!oferta.id_condicao) {
         informacoesInsuficientes = true;
 
@@ -260,7 +260,7 @@ function analisarOferta(oferta, requisitos, dados) {
         }
     }
 
-    // Verificação da vigência.
+
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
@@ -300,7 +300,7 @@ function analisarOferta(oferta, requisitos, dados) {
         );
     }
 
-    // Situação da oferta.
+   
     if (
         ["INATIVA", "INATIVO", "SUSPENSA", "SUSPENSO"].includes(
             normalizar(oferta.status_oferta)
@@ -311,7 +311,7 @@ function analisarOferta(oferta, requisitos, dados) {
         );
     }
 
-    // Situação da linha de crédito.
+
     if (
         ["INATIVA", "INATIVO", "SUSPENSA", "SUSPENSO"].includes(
             normalizar(oferta.situacao_linha)
@@ -322,8 +322,7 @@ function analisarOferta(oferta, requisitos, dados) {
         );
     }
 
-    // Seleciona apenas critérios compatíveis com os dados
-    // utilizados na análise de perfil.
+
     const camposPerfil = obterCamposPerfil(dados);
 
     const requisitosConsiderados = (requisitos || []).filter(
@@ -345,21 +344,18 @@ function analisarOferta(oferta, requisitos, dados) {
 
     if (requisitosConsiderados.length === 0) {
         pendencias.push(
-            "Não há critérios de perfil cadastrados para " +
-            "esta linha; a avaliação considerou apenas as " +
-            "condições financeiras."
+            "A avaliação considerou apenas as condições financeiras."
         );
     }
 
-    // Avalia os requisitos aplicáveis.
+   
     for (const requisito of requisitosConsiderados) {
         const verificacao = avaliarRequisito(
             requisito,
             dados
         );
 
-        // A declaração CAF/DAP participa da análise,
-        // mas não gera registro em verificacao_requisito.
+ 
         if (!verificacao.transitoria) {
             verificacoes.push({
                 id_requisito: requisito.id_requisito,
@@ -383,7 +379,7 @@ function analisarOferta(oferta, requisitos, dados) {
         }
     }
 
-    // Classificação da oferta.
+  
     let classificacao;
 
     if (impedimentos.length > 0) {
@@ -426,7 +422,7 @@ function analisarOferta(oferta, requisitos, dados) {
     };
 }
 
-// Executa a análise de todas as ofertas.
+
 function analisarOfertas(ofertasComRequisitos, dados) {
     const resultados = ofertasComRequisitos.map(
         ({ oferta, requisitos }) => ({

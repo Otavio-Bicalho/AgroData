@@ -45,7 +45,7 @@ const finalidades = {
     INDUSTRIALIZACAO: "Industrialização"
 };
 
-// Tradução dos códigos internos utilizados no backend.
+
 const nomesCriterios = {
     CLASSIFICACAO: "enquadramento do produtor rural",
     CAF_DAP_VALIDO: "validade do CAF/DAP",
@@ -60,7 +60,7 @@ const nomesCriterios = {
     AREA_EXPLORADA_HA: "área explorada"
 };
 
-// Trata mensagens retornadas pelo backend anterior.
+
 function traduzirMensagem(mensagem) {
     const texto = String(mensagem || "").trim();
 
@@ -109,7 +109,7 @@ function traduzirMensagem(mensagem) {
     return texto;
 }
 
-// Converte as pendências em uma lista de mensagens legíveis.
+
 function obterPendencias(pendencias) {
     let lista = [];
 
@@ -123,7 +123,7 @@ function obterPendencias(pendencias) {
         lista = pendencias.split(";");
     }
 
-    // Traduz e remove mensagens duplicadas.
+   
     return [
         ...new Set(
             lista
@@ -147,7 +147,6 @@ const resumosClassificacao = {
         "Não foi possível concluir a avaliação com os dados disponíveis."
 };
 
-// Impede que a justificativa repita a lista de pendências.
 function obterJustificativa(oferta) {
     const justificativa = String(
         oferta.justificativa || ""
@@ -441,7 +440,7 @@ function Etapa4() {
                             const aberta =
                                 analiseAberta === oferta.id_analise;
 
-                            // Tratamento das informações recebidas da API.
+                     
                             const pendencias = obterPendencias(
                                 oferta.pendencias
                             );
@@ -563,12 +562,7 @@ function Etapa4() {
                                                     </div>
                                                 </dl>
 
-                                                <p className="etapa4-observacao">
-                                                    Estas informações foram
-                                                    preenchidas pelo usuário e
-                                                    consideradas na triagem quando
-                                                    aplicáveis às regras cadastradas.
-                                                </p>
+                                             
                                             </div>
 
                                             <div className="etapa4-pendencias">
