@@ -38,10 +38,88 @@ export async function getAnalises(idUsuario) {
 }
 
 // GET Notícias do agro (APITube, via backend)
-export async function getNoticias({ categoria = "todas", busca = "", pagina = 1 } = {}) {
-    const resposta = await axios.get("/noticias", {
-        params: { categoria, busca, pagina }
-    });
+// As notícias de cada categoria ficam guardadas no sessionStorage (somem ao fechar a aba).
+// O backend devolve páginas de 10 da APITube; aqui elas são juntadas, as repetidas
+// são removidas e o site mostra páginas de 9.
+const NOTICIAS_POR_PAGINA = 9;
+const NOTICIAS_MAX_PAGINAS = 20;
+const buscasEmAndamento = {};
 
-    return resposta.data;
+function chaveSessaoNoticias(categoria) {
+  return `agrodata_noticias_${categoria}`;
+}
+
+function lerNoticiasSessao(categoria) {
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(chaveSessaoNoticias(categoria)));
+    if (salvo && Array.isArray(salvo.noticias)) return salvo;
+  } catch {
+    // sessionStorage indisponível ou conteúdo inválido: começa do zero
+  }
+
+  return { noticias: [], proximaPaginaApi: 1, temMaisNaApi: true };
+}
+
+function salvarNoticiasSessao(categoria, lista) {
+  try {
+    sessionStorage.setItem(chaveSessaoNoticias(categoria), JSON.stringify(lista));
+  } catch {
+    // sem espaço ou sessionStorage bloqueado: segue sem salvar
+  }
+}
+
+function tituloNormalizado(titulo) {
+  return titulo.split(" | ")[0].trim().toLowerCase();
+}
+
+async function buscarProximaPaginaNoticias(categoria, lista) {
+  const resposta = await axios.get("/noticias", {
+    params: { categoria, paginaApi: lista.proximaPaginaApi }
+  });
+
+  // A mesma matéria costuma vir de vários sites; mantém só a primeira
+  const vistos = new Set(lista.noticias.map((n) => tituloNormalizado(n.titulo)));
+
+  for (const noticia of resposta.data.noticias) {
+    const chave = tituloNormalizado(noticia.titulo);
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    lista.noticias.push(noticia);
+  }
+
+  lista.proximaPaginaApi += 1;
+  lista.temMaisNaApi = resposta.data.temMais;
+  salvarNoticiasSessao(categoria, lista);
+}
+
+export async function getNoticias({ categoria = "todas", pagina = 1 } = {}) {
+  const lista = lerNoticiasSessao(categoria);
+  const inicio = (pagina - 1) * NOTICIAS_POR_PAGINA;
+  const fim = inicio + NOTICIAS_POR_PAGINA;
+
+  try {
+    // Busca na API só o que ainda não está na sessão (+1 notícia para saber se há próxima página)
+    while (lista.noticias.length < fim + 1 && lista.temMaisNaApi) {
+      // Evita buscar a mesma página duas vezes ao mesmo tempo
+      const chave = `${categoria}|${lista.proximaPaginaApi}`;
+      buscasEmAndamento[chave] ??= buscarProximaPaginaNoticias(categoria, lista)
+        .finally(() => delete buscasEmAndamento[chave]);
+      await buscasEmAndamento[chave];
+
+      // Se a busca foi feita por outra chamada, pega da sessão o que ela trouxe
+      const salvo = lerNoticiasSessao(categoria);
+      if (salvo.proximaPaginaApi > lista.proximaPaginaApi) Object.assign(lista, salvo);
+    }
+  } catch (error) {
+    // Se a página pedida já está completa, mostra mesmo sem saber se existe a próxima
+    if (lista.noticias.length < fim) throw error;
+  }
+
+  return {
+    pagina,
+    temProxima:
+      pagina < NOTICIAS_MAX_PAGINAS &&
+      (lista.noticias.length > fim || (lista.noticias.length === fim && lista.temMaisNaApi)),
+    noticias: lista.noticias.slice(inicio, fim)
+  };
 }
