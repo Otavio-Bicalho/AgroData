@@ -4,7 +4,6 @@ const express = require("express");
 const pool = require("./src/config/database.js");
 
 const usuariosRoutes = require("./src/routes/usuariosRoutes.js");
-const noticiasRoutes = require("./src/routes/NoticiasRoutes.js");
 
 const app = express();
 
@@ -13,7 +12,6 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.locals.db = pool;
 app.use('/usuarios', usuariosRoutes);
-app.use('/noticias', noticiasRoutes);
 
 
 
@@ -36,7 +34,7 @@ app.use((err, req, res, next) => {
 });
 
 async function iniciar() {
-    // Sobe a API mesmo sem banco: rotas que não usam o MySQL (ex.: /noticias) continuam funcionando
+    // Sobe a API mesmo sem banco, apenas avisando (login, cadastro e análises dependem do MySQL)
     try {
         await pool.query("SELECT 1");
         console.log("Banco de dados conectado.");

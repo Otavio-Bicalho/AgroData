@@ -14,10 +14,6 @@ export default defineConfig({
         target: "http://localhost:3000",
         changeOrigin: true
       },
-      "/noticias": {
-        target: "http://localhost:3000",
-        changeOrigin: true
-      },
     },
   },
 })

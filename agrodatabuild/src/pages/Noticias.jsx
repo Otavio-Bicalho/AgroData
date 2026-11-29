@@ -66,7 +66,7 @@ export default function Noticias() {
                 if (!ativo) return;
                 console.error("Erro ao carregar notícias:", error);
                 setErro(
-                    error.response?.data?.mensagem ||
+                    error.mensagem ||
                     "Não foi possível carregar as notícias. Verifique sua conexão e tente novamente."
                 );
             })
