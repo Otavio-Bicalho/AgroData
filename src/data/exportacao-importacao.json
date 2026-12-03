@@ -1,0 +1,125 @@
+{
+  "tela": "Exportação e Importação",
+  "breadcrumb": "Dashboard / Economia e Mercado / Exportação e Importação",
+  "filtrosPadrao": {
+    "periodo": "Últimos 12 Meses",
+    "regiao": "Brasil"
+  },
+  "dataAtualizacao": "17/09/2026",
+  "resumoFinanceiro": {
+    "moedaReferencia": "R$",
+    "baseCambio": "USD/BRL",
+    "exportacao": {
+      "label": "Exportação",
+      "valorBrl": null,
+      "valorExibido": "-",
+      "subtitulo": "USD/BRL"
+    },
+    "importacao": {
+      "label": "Importação",
+      "valorBrl": null,
+      "valorExibido": "-",
+      "subtitulo": "USD/BRL"
+    },
+    "saldoComercial": {
+      "label": "Saldo Comercial",
+      "valorBrl": null,
+      "valorExibido": "-",
+      "subtitulo": "USD/BRL"
+    }
+  },
+  "principaisDestinos": [
+    {
+      "destino": "China",
+      "maisVendidos": "Soja",
+      "valorUsdFob": 40966999558,
+      "valorUsdFobFormatado": "40.966.999.558"
+    },
+    {
+      "destino": "China",
+      "maisVendidos": "Soja",
+      "valorUsdFob": 40966999558,
+      "valorUsdFobFormatado": "40.966.999.558"
+    },
+    {
+      "destino": "China",
+      "maisVendidos": "Soja",
+      "valorUsdFob": 40966999558,
+      "valorUsdFobFormatado": "40.966.999.558"
+    }
+  ],
+  "produtosMaisExportados": [
+    {
+      "produto": "Soja",
+      "percentual": 87,
+      "destaque": true
+    },
+    {
+      "produto": "Carnes",
+      "percentual": 57,
+      "destaque": false
+    },
+    {
+      "produto": "Café",
+      "percentual": 37,
+      "destaque": false
+    },
+    {
+      "produto": "Celulose",
+      "percentual": 7,
+      "destaque": false
+    }
+  ],
+  "exportacoesVsImportacoesPorPeriodo": [
+    {
+      "mes": "Jan",
+      "exportacao": 63,
+      "importacao": 17
+    },
+    {
+      "mes": "Fev",
+      "exportacao": 64,
+      "importacao": 18
+    },
+    {
+      "mes": "Mar",
+      "exportacao": 88,
+      "importacao": 22
+    },
+    {
+      "mes": "Abr",
+      "exportacao": 60,
+      "importacao": 15
+    },
+    {
+      "mes": "Mai",
+      "exportacao": 68,
+      "importacao": 18
+    },
+    {
+      "mes": "Jun",
+      "exportacao": 65,
+      "importacao": 17
+    },
+    {
+      "mes": "Jul",
+      "exportacao": 76,
+      "importacao": 20
+    },
+    {
+      "mes": "Agt",
+      "exportacao": 71,
+      "importacao": 18
+    },
+    {
+      "mes": "Set",
+      "exportacao": 89,
+      "importacao": 23
+    },
+    {
+      "mes": "Out",
+      "exportacao": 81,
+      "importacao": 21
+    }
+  ]
+}

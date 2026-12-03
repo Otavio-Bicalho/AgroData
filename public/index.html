@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroData — Exportação e Importação</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 4V31" stroke="#E86416" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 11C13.5 11 10 8.2 10 4.5C14.2 4.5 18 7.2 18 11Z" fill="#E86416"/>
+            <path d="M18 11C22.5 11 26 8.2 26 4.5C21.8 4.5 18 7.2 18 11Z" fill="#E86416"/>
+            <path d="M18 17.5C13 17.5 9.5 14.5 9.5 10.5C14 10.5 18 13.5 18 17.5Z" fill="#E86416"/>
+            <path d="M18 17.5C23 17.5 26.5 14.5 26.5 10.5C22 10.5 18 13.5 18 17.5Z" fill="#E86416"/>
+            <path d="M18 24C13.2 24 10 21 10 17C14.3 17 18 20 18 24Z" fill="#E86416"/>
+            <path d="M18 24C22.8 24 26 21 26 17C21.7 17 18 20 18 24Z" fill="#E86416"/>
+          </svg>
+          <span class="brand-name"><span class="brand-agro">Agro</span><span class="brand-data">Data</span></span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Menu principal">
+          <a href="#" class="nav-link-plain">Aná. Compatibilidade</a>
+
+          <div class="nav-group">
+            <div class="nav-group-header">
+              <svg class="pie-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M10.8 2.2V9.2H17.8C17.4 5.4 14.6 2.6 10.8 2.2Z" fill="#E86416"/>
+                <path d="M9.2 3.4C5.4 3.8 2.5 7 2.5 10.9C2.5 15.1 5.9 18.5 10.1 18.5C14 18.5 17.2 15.6 17.6 11.8H9.2V3.4Z" fill="#E86416"/>
+              </svg>
+              <span>Dashboards</span>
+            </div>
+
+            <ul class="nav-submenu">
+              <li><a href="#" class="submenu-item">Indicadores Econômicos</a></li>
+              <li><a href="#" class="submenu-item">Preço e Commodities</a></li>
+              <li><a href="#" class="submenu-item active">Exportação e Importação</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-avatar" aria-hidden="true"></div>
+        <span class="user-name">Username</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="page-header">
+        <div class="title-block">
+          <h1 id="page-title">Exportação e Importação</h1>
+          <p id="page-breadcrumb" class="breadcrumb">Dashboard / Economia e Mercado / Exportação e Importação</p>
+        </div>
+
+        <div class="filters-pill">
+          <div class="filter-item">
+            <label for="select-periodo">Período:</label>
+            <div class="select-wrapper">
+              <select id="select-periodo" aria-label="Período">
+                <option value="Últimos 12 Meses" selected>Últimos 12 Meses</option>
+                <option value="Últimos 6 Meses">Últimos 6 Meses</option>
+                <option value="Ano Atual">Ano Atual</option>
+              </select>
+              <span class="chevron">⌄</span>
+            </div>
+          </div>
+
+          <div class="filter-item">
+            <label for="select-regiao">Região:</label>
+            <div class="select-wrapper">
+              <select id="select-regiao" aria-label="Região">
+                <option value="Brasil" selected>Brasil</option>
+                <option value="Sudeste">Sudeste</option>
+                <option value="Centro-Oeste">Centro-Oeste</option>
+                <option value="Sul">Sul</option>
+              </select>
+              <span class="chevron">⌄</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Data Atualização -->
+      <div class="update-row">
+        <span class="update-label">Data Atualização:</span>
+        <span id="data-atualizacao" class="update-date">17/09/2026</span>
+      </div>
+
+      <!-- 3 KPI Cards -->
+      <section class="kpi-grid" aria-label="Resumo financeiro">
+        <article class="kpi-card">
+          <h2 class="kpi-title">Exportação</h2>
+          <div class="kpi-value-row">
+            <span class="kpi-currency">R$</span>
+            <span id="kpi-exportacao-valor" class="kpi-dash">-</span>
+          </div>
+          <span class="kpi-subtitle">USD/BRL</span>
+        </article>
+
+        <article class="kpi-card">
+          <h2 class="kpi-title">Importação</h2>
+          <div class="kpi-value-row">
+            <span class="kpi-currency">R$</span>
+            <span id="kpi-importacao-valor" class="kpi-dash">-</span>
+          </div>
+          <span class="kpi-subtitle">USD/BRL</span>
+        </article>
+
+        <article class="kpi-card">
+          <h2 class="kpi-title">Saldo Comercial</h2>
+          <div class="kpi-value-row">
+            <span class="kpi-currency">R$</span>
+            <span id="kpi-saldo-valor" class="kpi-dash">-</span>
+          </div>
+          <span class="kpi-subtitle">USD/BRL</span>
+        </article>
+      </section>
+
+      <!-- Middle Section: Principais destinos + Produtos mais exportados -->
+      <section class="middle-grid">
+        <div class="destinations-section">
+          <h2 class="section-heading">Principais destinos</h2>
+
+          <div class="table-container">
+            <table class="destinations-table">
+              <thead>
+                <tr>
+                  <th>DESTINO</th>
+                  <th>+ VENDIDOS</th>
+                  <th>VALOR US$ FOB</th>
+                </tr>
+              </thead>
+              <tbody id="destinos-tbody">
+                <tr>
+                  <td>China</td>
+                  <td>Soja</td>
+                  <td>40.966.999.558</td>
+                </tr>
+                <tr>
+                  <td>China</td>
+                  <td>Soja</td>
+                  <td>40.966.999.558</td>
+                </tr>
+                <tr>
+                  <td>China</td>
+                  <td>Soja</td>
+                  <td>40.966.999.558</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <article class="products-card">
+          <h2 class="card-heading">Produtos mais exportados</h2>
+          <div id="produtos-list" class="products-list">
+            <div class="product-row">
+              <div class="product-meta">
+                <span class="product-name">Soja</span>
+                <span class="product-pct">87%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill primary" style="width: 87%;"></div>
+              </div>
+            </div>
+
+            <div class="product-row">
+              <div class="product-meta">
+                <span class="product-name">Carnes</span>
+                <span class="product-pct">57%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill secondary" style="width: 57%;"></div>
+              </div>
+            </div>
+
+            <div class="product-row">
+              <div class="product-meta">
+                <span class="product-name">Café</span>
+                <span class="product-pct">37%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill secondary" style="width: 37%;"></div>
+              </div>
+            </div>
+
+            <div class="product-row">
+              <div class="product-meta">
+                <span class="product-name">Celulose</span>
+                <span class="product-pct">7%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill secondary" style="width: 7%;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Chart Card -->
+      <section class="chart-card">
+        <h2 class="card-heading">Exportações x importações por período</h2>
+
+        <div class="chart-wrapper">
+          <div class="chart-gridlines" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div id="chart-bars" class="chart-bars"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
