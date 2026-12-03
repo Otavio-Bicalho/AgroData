@@ -15,6 +15,7 @@ function Home() {
               <li>
                 <ul>Iníco</ul>
                 <ul>sobre Nós</ul>
+                <ul className='color_orange'> <Link to="/precos-commodities">Preços e commodities</Link></ul>
                 <ul className='color_orange'> <Link to="/login">Login</Link></ul>
                 <ul className='color_orange'> <Link to="/cadastrar">Cadastrar</Link></ul>
               </li>
