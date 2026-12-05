@@ -1,10 +1,13 @@
 import logo from '../assets/img/logo_agrodata.png'
 import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import "../assets/css/Index.css";
+import "../assets/css/Homepage.css";
 
 
-function Home() {
+function Homepage() {
   return (
-    <>
+    <div className="agro-home">
       <header>
         <div>
           <nav>
@@ -31,7 +34,7 @@ function Home() {
             <button> <Link to="/login">Fazer Análise</Link></button>
           </div>
           <div className='img-left'>
-            <img src="" alt="" />
+            <img src="https://img.magnific.com/free-vector/tiny-male-character-dollar-coins-arrows-percentage-background-money-value-level-recession-price-increase-process-flat-vector-illustration-economy-general-inflation-market-risk-concept_74855-20999.jpg?semt=ais_hybrid&w=740&q=80" alt="" />
           </div>
         </section>
         <section className=''>
@@ -56,7 +59,7 @@ function Home() {
                 <h4>2</h4>
               </div>
               <div className='text-card'>
-                 <h3>Cruzamento de fontes</h3>
+                <h3>Cruzamento de fontes</h3>
                 <p>A plataforma cruza as necessidades do produtor com linhas de bancos, cooperativas, programas governamentais e BNDES.</p>
               </div>
             </div>
@@ -103,10 +106,10 @@ function Home() {
         </section>
       </main>
       <footer>
-
+       
       </footer>
-    </>
+    </div>
   )
 }
 
-export default Home;
+export default Homepage;

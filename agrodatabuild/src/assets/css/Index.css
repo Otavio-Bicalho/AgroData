@@ -14,7 +14,7 @@
   --ag-navy-deep: #001524;
   --ag-navy: #001D3D;
   --ag-coral: #EE8D83;
-  --ag-sidebar-width: 168px;
+  --ag-sidebar-width: 225px;
 }
 
 *,
@@ -48,7 +48,7 @@ img {
 
 .ag-page-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 

@@ -2,7 +2,10 @@
 require("dotenv").config();
 const express = require("express");
 const pool = require("./src/config/database.js");
+
 const usuariosRoutes = require("./src/routes/usuariosRoutes.js");
+const analisesRoutes = require("./src/routes/AnaliseRoutes.js");
+
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -10,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.locals.db = pool;
 app.use('/usuarios', usuariosRoutes);
-//app.use('/analises', analisesRoutes);
+app.use('/analises', analisesRoutes);
 
 
 
