@@ -7,11 +7,11 @@ export default defineConfig({
   server: {
     proxy: {
       "/usuarios": {
-        target: "http://localhost:3000",
+        target: "https://agrodata-production-50791c5e.up.railway.app",
         changeOrigin: true
       },
       "/analises": {
-        target: "http://localhost:3000",
+        target: "https://agrodata-production-50791c5e.up.railway.app",
         changeOrigin: true
       },
     },
