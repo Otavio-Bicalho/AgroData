@@ -10,6 +10,7 @@ import Etapa2 from "../pages/etapa2";
 import Etapa1 from "../pages/etapa1";
 import Etapa3 from "../pages/etapa3";
 import Etapa4 from "../pages/etapa4";
+import Noticias from "../pages/Noticias";
 
 function AppRoutes() {
     return (
@@ -22,6 +23,7 @@ function AppRoutes() {
                 <Route path="/indicadoreseconomicos" element={<Indicadoreseconomicos />} />
                 <Route path="/PrecoCommodities" element={<PrecoCommodities />} />
                 <Route path="/ExportacaoImportaco" element={<ExportacaoImportaco />} />
+                 <Route path="/agro-noticias" element={<Noticias />} />
                 <Route path="/homeuser/etapa1" element={<Etapa1 />} />
                 <Route path="/homeuser/etapa2" element={<Etapa2 />} />
                 <Route path="/homeuser/etapa3" element={<Etapa3 />} />

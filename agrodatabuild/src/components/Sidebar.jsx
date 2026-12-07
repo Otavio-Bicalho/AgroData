@@ -94,7 +94,19 @@ function Sidebar() {
             <NavLink to={`/ExportacaoImportaco?id=${usuario?.id_usuario}`}>
               Exportação e Importação
             </NavLink>
+
+
           </div>
+          <div></div>
+          <div className="sidebar-group">
+            <NavLink to={`/agro-noticias?id=${usuario?.id_usuario}`}
+              className={({ isActive }) =>
+                `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
+            >
+              Notícias
+            </NavLink>
+          </div>
+
         </div>
 
       </nav>
