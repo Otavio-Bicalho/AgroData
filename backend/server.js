@@ -16,6 +16,7 @@ const cors = require('cors');
 app.use(cors({
   origin: [
     'https://agro-data-qe4f81wm3-movixpuc.vercel.app',
+    'https://agro-data-gilt.vercel.app/'
     'http://localhost:5173'
   ],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
