@@ -14,14 +14,11 @@ const PORT = process.env.PORT;
 const cors = require('cors');
 
 app.use(cors({
-  origin: [
-    'https://agro-data-qe4f81wm3-movixpuc.vercel.app',
-    'https://agro-data-gilt.vercel.app/'
-    'http://localhost:5173'
-  ],
+  origin: 'https://agro-data-gilt.vercel.app',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
+
 
 app.use(express.json());
 app.locals.db = pool;
