@@ -8,7 +8,7 @@ const analisesRoutes = require("./src/routes/AnaliseRoutes.js");
 
 const app = express();
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT;
 
 app.use(express.json());
 app.locals.db = pool;
@@ -38,7 +38,7 @@ app.use((err, req, res, next) => {
 async function iniciar() {
     await pool.query("SELECT 1");
     app.listen(PORT, () => {
-        console.log(`API em http://localhost:${PORT}`);
+        console.log(`API em https://agrodata-production-50791c5e.up.railway.app/analisecompatibilidade:${PORT}`);
     });
 }
 
