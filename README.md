@@ -366,6 +366,7 @@ A interface utiliza integrações externas para disponibilizar informações de 
 | IPCA de alimentos e PIB agropecuário | SIDRA/IBGE |
 | Cotações de commodities | Commodity Origins |
 | Exportações e importações | Comex Stat/MDIC |
+| Notícias | APITube |
 
 A disponibilidade e a atualização dessas informações dependem dos respectivos provedores. Os dados externos não substituem as regras de elegibilidade cadastradas no banco do AgroData.
 
